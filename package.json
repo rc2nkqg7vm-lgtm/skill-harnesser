@@ -24,7 +24,7 @@
     "./train": "./scripts/train-brain.mjs"
   },
   "scripts": {
-    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "test": "node scripts/run-tests.mjs",
     "doctor": "node scripts/decide-harness.mjs --doctor",
     "train": "node scripts/train-brain.mjs"
   },

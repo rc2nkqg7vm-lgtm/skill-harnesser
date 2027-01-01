@@ -1822,6 +1822,7 @@ export function runDoctorCheck() {
     "scripts/model-profiles.mjs",
     "scripts/runtime-adapter.mjs",
     "scripts/fetch-remote-skill.mjs",
+    "scripts/run-tests.mjs",
     "scripts/train-brain.mjs",
     "scripts/decide-harness.mjs",
   ];
