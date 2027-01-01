@@ -10,10 +10,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const NEGATION_CLAUSE_RE =
-  /\b(?:(?:without\s+(?:breaking|touching|changing|altering|modifying|affecting|disturbing|messing\s+with)|don't\s+(?:touch|break|change|modify|alter)|do\s+not\s+(?:touch|break|change|modify|alter)|never\s+(?:touch|break|change|modify)|no\s+changes\s+to|hands\s+off|except(?:\s+for)?|preserve)\s+([^.,;\n]+)|(?:keep\s+([a-z0-9_,-]+(?:\s+[a-z0-9_,-]+){0,12})\s+(?:working|intact)|leave\s+([a-z0-9_,-]+(?:\s+[a-z0-9_,-]+){0,12})\s+alone))\b/gi;
+  /\b(?:(?:without (?:breaking|touching|changing|altering|modifying|affecting|disturbing|messing with)|don't (?:touch|break|change|modify|alter)|do not (?:touch|break|change|modify|alter)|never (?:touch|break|change|modify)|no changes to|hands off|except(?: for)?|preserve) ([^.,;\n]+)|(?:keep ([a-z0-9_,-]+(?: [a-z0-9_,-]+){0,12}) (?:working|intact)|leave ([a-z0-9_,-]+(?: [a-z0-9_,-]+){0,12}) alone))\b/gi;
 
 const CLAUSE_SPLIT_VERBS_RE =
-  /\s(?:then|please|just|instead|refactor|implement|redesign|migrate|deploy|optimize|cleanup|create|add|update|fix|build|make|style|change|convert|move|remove|delete)(?=\s[a-z0-9])/i;
+  / (?:then|please|just|instead|refactor|implement|redesign|migrate|deploy|optimize|cleanup|create|add|update|fix|build|make|style|change|convert|move|remove|delete)(?= [a-z0-9])/i;
 
 const SHORT_PROTECTED_RE = /^(?:db|ui|ux|ci|cd|s3|go|ai|ts|js|io|ip|os|pr)$/i;
 
@@ -43,7 +43,7 @@ const IRREVERSIBLE_RE =
 const BINARY_PROBE_CACHE = new Map();
 
 export function extractProtectedInvariants(rawText = "") {
-  const text = rawText || "";
+  const text = (rawText || "").replace(/[ \t]+/g, " ");
   const protectedTerms = [];
   const regressionGuards = [];
   let stripped = text;
