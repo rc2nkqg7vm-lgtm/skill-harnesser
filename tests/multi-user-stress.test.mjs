@@ -229,8 +229,9 @@ if (!isMainThread) {
           `[14-User 280-Run Benchmark] entries=2020 | warm contended p50=${p50.toFixed(1)}ms | p95=${p95.toFixed(1)}ms | p99=${p99.toFixed(1)}ms`
         );
         const isCI = Boolean(process.env.CI);
-        assert.ok(p50 < (isCI ? 750 : 250), `Contended 14-worker p50 too high: ${p50.toFixed(1)}ms`);
-        assert.ok(p99 < (isCI ? 2000 : 600), `Contended 14-worker p99 too high: ${p99.toFixed(1)}ms`);
+        const cpuFactor = isCI ? Math.max(1, Math.ceil(14 / Math.max(1, os.cpus().length))) : 1;
+        assert.ok(p50 < (isCI ? 250 * cpuFactor : 250), `Contended 14-worker p50 too high: ${p50.toFixed(1)}ms`);
+        assert.ok(p99 < (isCI ? 700 * cpuFactor : 600), `Contended 14-worker p99 too high: ${p99.toFixed(1)}ms`);
       } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
       }
