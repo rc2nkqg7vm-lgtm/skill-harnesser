@@ -13,12 +13,8 @@ import {
 import { decideHarness } from "../scripts/decide-harness.mjs";
 
 import {
-  assessProjectComplexity,
-  buildWorkstreamBlueprint,
   completeCheckpointWave,
-  loadCheckpoint,
   resolveCheckpointPath,
-  saveCheckpoint,
 } from "../scripts/workstream-planner.mjs";
 
 describe("V5 big complex project orchestration: monorepo, traps, waves, checkpoints", () => {

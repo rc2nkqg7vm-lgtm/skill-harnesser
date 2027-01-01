@@ -137,64 +137,71 @@ export async function loadValidatedCacheAsync(cacheDir, roots, opts = {}) {
   let meta = null;
   let aligned = null;
   let cachedByPath = null;
-  const metaStatPromise = fs.promises.stat(metaPath).catch(noopNull);
-  const [metaStat, stats] = await Promise.all([metaStatPromise, Promise.all(statPromises)]);
-
   const memo = decodedCacheMemo.get(metaPath);
+  const metaStatPromise = memo ? fs.promises.stat(metaPath).catch(noopNull) : Promise.resolve(null);
+  const [metaStatCheck, stats] = await Promise.all([metaStatPromise, Promise.all(statPromises)]);
+
   if (
     memo &&
-    metaStat &&
-    memo.mtimeMs === metaStat.mtimeMs &&
-    memo.size === metaStat.size &&
+    metaStatCheck &&
+    memo.mtimeMs === metaStatCheck.mtimeMs &&
+    memo.size === metaStatCheck.size &&
     memo.embedDim === embedDim
   ) {
     meta = memo.meta;
     aligned = memo.aligned;
     cachedByPath = memo.cachedByPath;
-  } else if (metaStat) {
-    const [metaStr, binData] = await Promise.all([
-      fs.promises.readFile(metaPath, "utf8").catch(noopNull),
-      fs.promises.readFile(binPath).catch(noopNull),
-    ]);
-    if (metaStr && binData) {
-      try {
-        const parsed = JSON.parse(metaStr);
-        const expBytes = parsed && Array.isArray(parsed.entries) ? parsed.entries.length * embedDim * 4 : 0;
-        if (
-          parsed &&
-          parsed.version === CACHE_VERSION &&
-          parsed.embedDim === embedDim &&
-          Array.isArray(parsed.entries) &&
-          binData.byteLength >= expBytes
-        ) {
-          meta = parsed;
-          if (binData.byteOffset % 4 === 0) {
-            aligned = new Float32Array(binData.buffer, binData.byteOffset, parsed.entries.length * embedDim);
-          } else {
-            const copyBuf = new Uint8Array(expBytes);
-            copyBuf.set(binData.subarray(0, expBytes));
-            aligned = new Float32Array(copyBuf.buffer);
+  } else {
+    let metaHandle = null;
+    try {
+      metaHandle = await fs.promises.open(metaPath, "r").catch(noopNull);
+      if (metaHandle) {
+        const [freshStat, metaStr, binData] = await Promise.all([
+          metaHandle.stat().catch(noopNull),
+          metaHandle.readFile("utf8").catch(noopNull),
+          fs.promises.readFile(binPath).catch(noopNull),
+        ]);
+        if (freshStat && metaStr && binData) {
+          const parsed = JSON.parse(metaStr);
+          const expBytes = parsed && Array.isArray(parsed.entries) ? parsed.entries.length * embedDim * 4 : 0;
+          if (
+            parsed &&
+            parsed.version === CACHE_VERSION &&
+            parsed.embedDim === embedDim &&
+            Array.isArray(parsed.entries) &&
+            binData.byteLength >= expBytes
+          ) {
+            meta = parsed;
+            if (binData.byteOffset % 4 === 0) {
+              aligned = new Float32Array(binData.buffer, binData.byteOffset, parsed.entries.length * embedDim);
+            } else {
+              const copyBuf = new Uint8Array(expBytes);
+              copyBuf.set(binData.subarray(0, expBytes));
+              aligned = new Float32Array(copyBuf.buffer);
+            }
+            cachedByPath = new Map();
+            for (let idx = 0; idx < meta.entries.length; idx += 1) {
+              const rec = meta.entries[idx];
+              if (!rec || !rec.path) continue;
+              rec.embedIndex = idx;
+              cachedByPath.set(rec.path, rec);
+            }
+            if (decodedCacheMemo.size >= 8) decodedCacheMemo.clear();
+            decodedCacheMemo.set(metaPath, {
+              mtimeMs: freshStat.mtimeMs,
+              size: freshStat.size,
+              embedDim,
+              meta,
+              aligned,
+              cachedByPath,
+            });
           }
-          cachedByPath = new Map();
-          for (let idx = 0; idx < meta.entries.length; idx += 1) {
-            const rec = meta.entries[idx];
-            if (!rec || !rec.path) continue;
-            rec.embedIndex = idx;
-            cachedByPath.set(rec.path, rec);
-          }
-          if (decodedCacheMemo.size >= 8) decodedCacheMemo.clear();
-          decodedCacheMemo.set(metaPath, {
-            mtimeMs: metaStat.mtimeMs,
-            size: metaStat.size,
-            embedDim,
-            meta,
-            aligned,
-            cachedByPath,
-          });
         }
-      } catch {
-        meta = null;
       }
+    } catch {
+      meta = null;
+    } finally {
+      if (metaHandle) await metaHandle.close().catch(noopNull);
     }
   }
 

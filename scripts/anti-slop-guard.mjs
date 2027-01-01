@@ -12,7 +12,7 @@ const BACKEND_SURFACE_RE =
   /\b(api|backend|server|endpoint|route|express|fastify|hono|database|postgres|prisma|drizzle|sql|sqli|webhook|stripe|auth|oauth|jwt|rbac|worker|queue|graphql|rest|fetch|ssrf|xss|csrf|idor|upload)\b/i;
 
 const SECURITY_TRIGGER_RE =
-  /(?:\b(?:auth|login|session|cookie|jwt|oauth|rbac|secret|key|token|stripe|payment|billing|webhook|cors|sql|sqli|ssrf|xss|csrf|idor|rce|injection|sanitize|svg|upload|fetch|url|redirect|admin|tenant|public|api|express|fastify|hono)\b|(?:^|[^a-z0-9])\.env(?:\.[a-z0-9._-]+)?\b|[a-z0-9]+(?:_[a-z0-9]+)*_(?:key|secret|token|password|url|credential|pass)(?:_[a-z0-9]+)?\b|\b(?:secret|private|api|access|service_role|database|postgres|supabase|openai|stripe|jwt)[_-]?(?:key|secret|token|url|password)\b)/i;
+  /(?:\b(?:auth|login|session|cookie|jwt|oauth|rbac|secret|key|token|stripe|payment|billing|webhook|cors|sql|sqli|ssrf|xss|csrf|idor|rce|injection|sanitize|svg|upload|fetch|url|redirect|admin|tenant|public|api|express|fastify|hono)\b|(?:^|[^a-z0-9.])\.env(?:\.[a-z0-9_-]+)?\b|[a-z0-9]_(?:key|secret|token|password|url|credential|pass)(?:_[a-z0-9]+)?\b|\b(?:secret|private|api|access|service_role|database|postgres|supabase|openai|stripe|jwt)[_-]?(?:key|secret|token|url|password)\b)/i;
 
 const DESTRUCTIVE_RE =
   /\b(drop|truncate|reset|force[- ]reset|delete\s+all|overwrite|migrate\s+db|schema)\b/i;

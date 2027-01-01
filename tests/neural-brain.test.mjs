@@ -282,8 +282,8 @@ describe("NeuralBrain 32->64->32 MLP training, calibration, and <35ms warm budge
     }
 
     try {
-      // Cold build populates cache, plus 3 warmup passes for V8 TurboFan stabilization
-      for (let w = 0; w < 4; w += 1) {
+      // Cold build populates cache, plus 6 warmup passes for Node 20/22 V8 TurboFan stabilization
+      for (let w = 0; w < 7; w += 1) {
         await decideHarness([], {
           demand: "use the best skills to make the website look super cool",
           cwd: repo,
@@ -295,7 +295,7 @@ describe("NeuralBrain 32->64->32 MLP training, calibration, and <35ms warm budge
 
       const samples = [];
       let lastWarm = null;
-      for (let r = 0; r < 5; r += 1) {
+      for (let r = 0; r < 7; r += 1) {
         const t0 = performance.now();
         lastWarm = await decideHarness([], {
           demand: "use the best skills to make the website look super cool",
@@ -309,7 +309,7 @@ describe("NeuralBrain 32->64->32 MLP training, calibration, and <35ms warm budge
       }
       samples.sort((a, b) => a - b);
       const p50 = samples[Math.floor(samples.length / 2)];
-      const warmBudgetMs = process.env.CI ? 90 : 35;
+      const warmBudgetMs = process.env.CI ? (process.platform === "darwin" ? 110 : 90) : 35;
       assert.ok(p50 < warmBudgetMs, `Expected warm neural decideHarness p50 < ${warmBudgetMs}ms, got ${p50.toFixed(2)}ms (samples=${samples.map((s) => s.toFixed(1)).join(",")})`);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });

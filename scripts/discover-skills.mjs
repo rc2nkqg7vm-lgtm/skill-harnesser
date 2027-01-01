@@ -94,20 +94,20 @@ const CONCEPT_MAP = {
   glassmorphism: ["liquid-glass", "glass", "refraction", "ui"],
   handwriting: ["tegaki", "calligraphy", "cursive", "stroke", "animation"],
   "3d": ["threejs", "webgl", "webgpu", "spatial", "mesh", "cloud-lab"],
-  poster: ["maptoposter", "cartography", "print", "minimalist"],
+  poster: ["maptoposter", "cartography", "print", "minimalist", "map", "city", "design"],
   cartography: ["maptoposter", "poster", "openstreetmap"],
-  pigment: ["spectral-js", "color", "kubelka-munk", "gradient", "palette"],
+  pigment: ["spectral", "spectral-js", "color", "kubelka-munk", "blending", "gradient", "palette", "paint"],
   color: ["spectral-js", "pigment", "palette", "gradient", "theme", "unslop"],
   pattern: ["css-doodle", "generative", "geometric", "texture", "grid"],
   patterns: ["css-doodle", "generative", "geometric", "texture", "grid"],
-  pixel: ["pixelcore", "sprite", "tileset", "game", "2d"],
+  pixel: ["pixelcore", "sprite", "tileset", "retro", "game", "2d"],
   cutaway: ["anatomy", "isometric", "exploded", "diagram"],
   exploded: ["anatomy", "isometric", "cutaway", "diagram"],
   diagram: ["anatomy", "dimensional-drawing", "isometric", "svg"],
-  isometric: ["hairline", "dimensional-drawing", "anatomy", "svg"],
+  isometric: ["dimensional-drawing", "hairline", "anatomy", "svg", "illustration"],
   sketch: ["looseleaf", "hand-drawn", "paper", "doodle", "shadcn"],
   ascii: ["ascii-rest", "terminal", "monospace", "animation"],
-  volumetric: ["cloud-lab", "clouds", "sky", "atmosphere", "webgl2"],
+  volumetric: ["cloud-lab", "clouds", "sky", "atmosphere", "webgl2", "3d"],
   clouds: ["cloud-lab", "volumetric", "sky", "atmosphere", "weather"],
   sky: ["cloud-lab", "volumetric", "clouds", "atmosphere"],
   transition: ["react-view-transitions", "viewtransition", "motion", "animation", "gsap"],
@@ -117,12 +117,6 @@ const CONCEPT_MAP = {
   guidelines: ["web-design-guidelines", "accessibility", "frontend-a11y", "a11y"],
   ux: ["web-design-guidelines", "impeccable", "unslop", "accessibility", "ui"],
   hydration: ["web-design-guidelines", "react-patterns"],
-  isometric: ["dimensional-drawing", "hairline", "anatomy", "svg", "illustration"],
-  pixel: ["pixelcore", "sprite", "retro", "game", "2d"],
-  ascii: ["ascii-rest", "monospace", "terminal", "animation"],
-  pigment: ["spectral", "color", "blending", "gradient", "paint"],
-  volumetric: ["cloud-lab", "clouds", "atmosphere", "webgl2", "3d"],
-  poster: ["maptoposter", "map", "cartography", "city", "design"],
   mobile: ["responsive", "flutter", "react-native", "kotlin", "swift", "ios", "android"],
   test: ["tdd", "testing", "pytest", "vitest", "e2e", "playwright"],
   unit: ["tdd", "testing", "vitest", "pytest"],
@@ -878,8 +872,8 @@ function extractHeadingsFast(body) {
 
 function parseSingleEntryFromContent(content, resolved, kind, root, statInfo = null) {
   const isMdc = resolved.filePath.toLowerCase().endsWith(".mdc");
-  let fm = {};
-  let body = content;
+  let fm;
+  let body;
   if (isMdc) {
     const mdc = parseCursorMdc(content);
     fm = { description: mdc.description, globs: mdc.globs, alwaysApply: String(mdc.alwaysApply) };
@@ -1732,8 +1726,8 @@ export function decodeHumanDemand(rawText, vocab, workspaceTags = []) {
   const hasBugOrFog = fogDetected || hasBugSignal;
   const hasMixedCraftAndBug = hasCraftAmbition && hasCraftSurface && (hasBugOrFog || hasRiskSignal);
 
-  let intentMode = "DIRECT_EXECUTE";
-  let clarity = "CLEAR";
+  let intentMode;
+  let clarity;
 
   if ((hasCraftAmbition && hasCraftSurface && !hasBugOrFog && !hasRiskSignal) || (hasProjectSurface && !hasBugOrFog && !hasRiskSignal)) {
     intentMode = "PROACTIVE_CRAFT_ELEVATION";

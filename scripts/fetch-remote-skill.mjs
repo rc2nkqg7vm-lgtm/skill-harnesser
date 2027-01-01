@@ -62,13 +62,23 @@ function getDefaultCacheDir() {
 
 function readCache(cacheDir, key, ttlMs, noCache) {
   if (noCache || !cacheDir) return null;
-  const file = path.join(cacheDir, `${crypto.createHash("sha1").update(key).digest("hex")}.json`);
+  const file = path.join(cacheDir, `${crypto.createHash("sha256").update(key).digest("hex")}.json`);
+  let fd = null;
   try {
-    const stat = fs.statSync(file);
+    fd = fs.openSync(file, "r");
+    const stat = fs.fstatSync(fd);
     if (Date.now() - stat.mtimeMs > ttlMs) return null;
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return JSON.parse(fs.readFileSync(fd, "utf8"));
   } catch {
     return null;
+  } finally {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // Ignore close error
+      }
+    }
   }
 }
 
@@ -76,7 +86,7 @@ function writeCache(cacheDir, key, value, noCache) {
   if (noCache || !cacheDir) return;
   try {
     fs.mkdirSync(cacheDir, { recursive: true });
-    const file = path.join(cacheDir, `${crypto.createHash("sha1").update(key).digest("hex")}.json`);
+    const file = path.join(cacheDir, `${crypto.createHash("sha256").update(key).digest("hex")}.json`);
     fs.writeFileSync(file, JSON.stringify(value), "utf8");
   } catch {
     // Cache writes are best-effort
@@ -162,7 +172,7 @@ const SECURITY_RULES = [
   {
     severity: "CRITICAL",
     rule: "Active HTML/SVG inline script or event-handler payload",
-    pattern: /<script\b[^>]*>[\s\S]*?<\/script>|<\w+[^>]*\bon(?:error|load)\s*=\s*["'][^"']*(?:fetch|eval|Function|XMLHttpRequest)/gi,
+    pattern: /<script\b[^>]{0,200}>[\s\S]{0,4000}?<\/script[^>]{0,40}>|<\w+[^>]{0,200}\bon(?:error|load)\s*=\s*["'][^"']{0,200}(?:fetch|eval|Function|XMLHttpRequest)/gi,
   },
   {
     severity: "WARNING",
@@ -198,13 +208,25 @@ function buildHeaders(extra = {}) {
   return headers;
 }
 
+function trimSlashes(str, trimStart = true, trimEnd = true) {
+  let start = 0;
+  let end = str.length;
+  if (trimStart) {
+    while (start < end && str.charCodeAt(start) === 47) start += 1;
+  }
+  if (trimEnd) {
+    while (end > start && str.charCodeAt(end - 1) === 47) end -= 1;
+  }
+  return start === 0 && end === str.length ? str : str.slice(start, end);
+}
+
 export function parseRemoteSource(rawInput) {
   const input = rawInput.trim();
   if (/^https?:\/\/raw\.githubusercontent\.com\//i.test(input)) {
     return { kind: "raw", url: input };
   }
   if (/^https?:\/\/github\.com\//i.test(input)) {
-    const cleaned = input.replace(/\.git$/i, "").replace(/\/+$/, "");
+    const cleaned = trimSlashes(input.replace(/\.git$/i, ""), false, true);
     const m = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)(?:\/(?:tree|blob)\/([^/]+)(?:\/(.+))?)?$/i.exec(
       cleaned
     );
@@ -501,7 +523,7 @@ export async function vetRemoteSkill(sourceInput, opts = {}) {
   const noCache = Boolean(opts.noCache);
   const timeoutMs = opts.timeoutMs || DEFAULT_TIMEOUT_MS;
   const parsed = parseRemoteSource(sourceInput);
-  const explicitSubpath = (opts.subpath || "").replace(/^\/+|\/+$/g, "");
+  const explicitSubpath = trimSlashes(opts.subpath || "", true, true);
 
   if (parsed.kind === "raw") {
     const content = await fetchText(fetchImpl, parsed.url, { Accept: "text/plain" }, timeoutMs);

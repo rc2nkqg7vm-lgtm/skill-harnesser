@@ -1841,7 +1841,7 @@ export function runDoctorCheck() {
     checks.push({ check: "git-deployment-hygiene", ok: false, error: e.message });
   }
 
-  let brainOk = true;
+  let brainOk;
   try {
     const brain = getBrain();
     const catalog = getCraftCatalog();

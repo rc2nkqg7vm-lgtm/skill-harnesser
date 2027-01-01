@@ -24,18 +24,30 @@ const CLUSTER_DEFAULT_GLOBS = {
   mediaPipeline: ["media/**", "remotion/**", "scripts/**"],
 };
 
+function stripTrailingSlashes(str) {
+  let end = str.length;
+  while (end > 0 && str.charCodeAt(end - 1) === 47) end -= 1;
+  return end === str.length ? str : str.slice(0, end);
+}
+
+function isRepoSubpath(str) {
+  const parts = str.split("/");
+  if (parts.length < 2) return false;
+  return parts.every((seg) => /^[a-z0-9_-]+$/i.test(seg));
+}
+
 function extractWriteGlobs(ws) {
   if (Array.isArray(ws.writeGlobs) && ws.writeGlobs.length > 0) return ws.writeGlobs;
   const contract = ws.scopeContract || "";
   const globs = [];
   const parenPaths = [...contract.matchAll(/\(([A-Za-z0-9_./\\-]+)\)/g)].map((m) => m[1].replace(/\\/g, "/"));
-  for (const p of parenPaths) globs.push(p.endsWith("/**") ? p : `${p.replace(/\/+$/, "")}/**`);
+  for (const p of parenPaths) globs.push(p.endsWith("/**") ? p : `${stripTrailingSlashes(p)}/**`);
   if (globs.length === 0) {
-    const ownMatches = [...contract.matchAll(/\b(?:Own(?:\s+migrations\s+in)?|Packages:)\s+([A-Za-z0-9_.,/\s-]+?)(?=\.|$|&)/gi)];
+    const ownMatches = [...contract.matchAll(/\b(?:Own(?:\s+migrations\s+in)?|Packages:)\s+([^.\n&]+)/gi)];
     for (const m of ownMatches) {
       for (const seg of m[1].split(/[,&\s]+/)) {
-        const clean = seg.trim().replace(/\\/g, "/").replace(/\/+$/, "");
-        if (clean && /[a-z0-9_-]+\/[a-z0-9_-]+/i.test(clean)) {
+        const clean = stripTrailingSlashes(seg.trim().replace(/\\/g, "/"));
+        if (clean && isRepoSubpath(clean)) {
           globs.push(`${clean}/**`);
         }
       }

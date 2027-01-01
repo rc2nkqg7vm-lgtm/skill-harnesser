@@ -668,12 +668,12 @@ export class NeuralBrain {
       const c1 = linearLayer(x, w1, b1, this.weights.c1, "leaky");
       const c2 = residualSkipLayer(c1, x, w2, skipW, b2, this.weights.c2);
       const out = linearLayer(c2, w3, b3, 1, "none");
-      return sigmoid(out[0]) * (safety <= 0 ? 0 : 1);
+      return sigmoid(out[0]);
     }
     const { w1, b1, w2, b2 } = this.weights.candidateHead;
     const h1 = linearLayer(x, w1, b1, 16, "relu");
     const out = linearLayer(h1, w2, b2, 1, "none");
-    return sigmoid(out[0]) * (safety <= 0 ? 0 : 1);
+    return sigmoid(out[0]);
   }
 
   runQualityCritic({ core = [], intentPrediction, demandSignals = {} }) {

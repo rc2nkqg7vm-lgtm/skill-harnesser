@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { decideHarness } from "../scripts/decide-harness.mjs";
 import { cleanGitAudit } from "../scripts/git-hygiene-guard.mjs";
 import { vetSkillSecurity, materializeRemoteCache, vetRemoteSkill } from "../scripts/fetch-remote-skill.mjs";
-import { completeCheckpointWave, loadCheckpoint, resolveCheckpointPath, saveCheckpoint } from "../scripts/workstream-planner.mjs";
+import { completeCheckpointWave, loadCheckpoint, resolveCheckpointPath } from "../scripts/workstream-planner.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 

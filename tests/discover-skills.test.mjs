@@ -10,7 +10,6 @@ import {
   detectWorkspaceSignals,
   expandConcepts,
   extractBodyMetadata,
-  inspectEntries,
   parseFrontmatter,
   runDiscovery,
   scanAgents,
