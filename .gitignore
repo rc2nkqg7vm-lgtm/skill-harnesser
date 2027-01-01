@@ -1,0 +1,47 @@
+# Runtime caches, binary embeddings, remote vet/stage sandboxes, and per-user isolated state
+.cache/
+.staged/
+*.bin
+*.tmp
+node_modules/
+
+# Secrets & local environment overrides (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+*service-account*.json
+
+# OS, editor, and test logs
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+
+# AI session scratch & internal agent directories (zero AI footprint)
+implementation_plan.md
+walkthrough.md
+task.md
+PLAN.md
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+*chat*.md
+*.chat.json
+transcript*.jsonl
+scratch/
+.gemini/
+.claude/
+.cursor/
+.agent/
+.agents/
+.windsurf/
+.codex/
+.opencode/
+.harness-checkpoint*

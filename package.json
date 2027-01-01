@@ -1,0 +1,35 @@
+{
+  "name": "skill-harnesser",
+  "version": "7.0.0",
+  "description": "Enterprise universal skill harnesser, V7 residual neural demand router, cognitive pre-mortem engine, VPU/APU sync orchestrator, and zero-AI-footprint clean-git guard.",
+  "type": "module",
+  "bin": {
+    "skill-harnesser": "./scripts/decide-harness.mjs"
+  },
+  "exports": {
+    ".": "./scripts/decide-harness.mjs",
+    "./brain": "./scripts/neural-brain.mjs",
+    "./discover": "./scripts/discover-skills.mjs",
+    "./cache": "./scripts/index-cache.mjs",
+    "./thinking": "./scripts/thinking-engine.mjs",
+    "./slicer": "./scripts/context-slicer.mjs",
+    "./models": "./scripts/model-profiles.mjs",
+    "./runtime": "./scripts/runtime-adapter.mjs",
+    "./guards": "./scripts/anti-slop-guard.mjs",
+    "./git-hygiene": "./scripts/git-hygiene-guard.mjs",
+    "./media": "./scripts/media-units.mjs",
+    "./subagents": "./scripts/subagent-orchestrator.mjs",
+    "./planner": "./scripts/workstream-planner.mjs",
+    "./remote": "./scripts/fetch-remote-skill.mjs",
+    "./train": "./scripts/train-brain.mjs"
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "doctor": "node scripts/decide-harness.mjs --doctor",
+    "train": "node scripts/train-brain.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
