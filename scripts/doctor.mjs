@@ -14,7 +14,7 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 export function runDoctorCheck() {
   const checks = [];
   const pkgPath = path.join(ROOT_DIR, "package.json");
-  let version = "8.0.0";
+  let version = "7.1.20127";
   try {
     const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
     version = pkg.version || version;
@@ -46,6 +46,7 @@ export function runDoctorCheck() {
     "skills/craft-mastery/SKILL.md",
     "skills/media-pipeline/SKILL.md",
     "skills/workstream-planner/SKILL.md",
+    "scripts/skill-harnesser.mjs",
     "scripts/destructive-gate.mjs",
     "scripts/constraint-keeper.mjs",
     "scripts/clean-git.mjs",

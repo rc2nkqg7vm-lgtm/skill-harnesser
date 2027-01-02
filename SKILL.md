@@ -3,11 +3,17 @@ name: skill-harnesser
 description: Use when handling destructive commands, file/dependency constraints, staged git diffs, external skills, vague creative websites, AV media, multi-wave planning, or SKILL.md routing in Claude Code or Antigravity. Skip for simple single-file typos or general Q&A.
 ---
 
-# Skill Harnesser V8
+# Skill Harnesser (`v7.01.020127`)
 
-Modular safety guards, craft/media guidance, multi-wave planning, and typo-tolerant skill routing. Always write prompts or candidate commands to a file via the host file tool (`--demand-file` / `--command-file`) — never inside shell double quotes or `echo "..."`.
+Unified entry point (`node scripts/skill-harnesser.mjs`) connecting modular security guards, craft/media specs, multi-wave planning, model adapters, and typo-tolerant routing. Always write prompts or commands via the host file tool (`--demand-file` / `--command-file`) — never inside shell double quotes or `echo "..."`.
 
-## Modules
+## Unified Run
+
+```bash
+node scripts/skill-harnesser.mjs --demand-file /tmp/demand.txt --cwd . --model auto
+```
+
+## Focused Tools
 
 - **Command Safety:** [skills/destructive-gate/SKILL.md](skills/destructive-gate/SKILL.md) (`node scripts/destructive-gate.mjs`)
 - **Constraint Checking:** [skills/constraint-keeper/SKILL.md](skills/constraint-keeper/SKILL.md) (`node scripts/constraint-keeper.mjs`)
@@ -20,5 +26,5 @@ Modular safety guards, craft/media guidance, multi-wave planning, and typo-toler
 
 ## Core Rules
 
-1. Require interactive human or host confirmation before installing, overwriting, searching GitHub externally, or running mutating/chained commands.
-2. Run `node scripts/run-tests.mjs` and `node scripts/doctor.mjs` after final edits before reporting completion.
+1. Require human or host confirmation before installing, overwriting, searching GitHub externally, or running mutating/chained commands.
+2. Run `node scripts/run-tests.mjs` and `node scripts/doctor.mjs` after final edits before reporting done.

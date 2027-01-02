@@ -1,9 +1,11 @@
 {
   "name": "skill-harnesser",
-  "version": "8.0.0",
-  "description": "Zero-dependency security guards, constraint keeper, fail-closed skill auditor, anti-slop craft catalog, media AV specs, model prompt adapters, multi-wave planner, and typo-tolerant routing test kit.",
+  "version": "7.1.20127",
+  "description": "Zero-dependency unified skill harnesser (v7.01.020127): fail-closed command gate, baseSha constraint keeper, added-line git guard, supply-chain skill auditor, anti-slop craft catalog, AV media specs, topological multi-wave planner, and typo-tolerant routing.",
   "type": "module",
+  "main": "./scripts/skill-harnesser.mjs",
   "bin": {
+    "skill-harnesser": "./scripts/skill-harnesser.mjs",
     "destructive-gate": "./scripts/destructive-gate.mjs",
     "constraint-keeper": "./scripts/constraint-keeper.mjs",
     "clean-git": "./scripts/clean-git.mjs",
@@ -14,6 +16,7 @@
     "workstream-planner": "./scripts/workstream-planner.mjs"
   },
   "exports": {
+    ".": "./scripts/skill-harnesser.mjs",
     "./destructive-gate": "./scripts/destructive-gate.mjs",
     "./constraint-keeper": "./scripts/constraint-keeper.mjs",
     "./clean-git": "./scripts/clean-git.mjs",

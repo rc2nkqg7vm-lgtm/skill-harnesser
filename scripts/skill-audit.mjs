@@ -121,7 +121,7 @@ export function isAllowedGitHubHost(hostname = "") {
 
 export function buildHeadersForUrl(url, extra = {}) {
   const headers = {
-    "User-Agent": "skill-audit/8.0",
+    "User-Agent": "skill-harnesser/7.01.020127",
     Accept: "application/vnd.github+json",
     ...extra,
   };

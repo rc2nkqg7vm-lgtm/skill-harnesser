@@ -2,12 +2,12 @@
 
 ## Supported Versions
 
-Security updates and static-analysis fixes are maintained for the current `8.0.x` release line:
+Security updates and static-analysis fixes are maintained for the current `v7.01.020127` (`7.1.x`) release line:
 
 | Version | Supported |
 | ------- | --------- |
-| `8.0.x` | Yes |
-| `< 8.0` | No |
+| `v7.01.020127` (`7.1.x`) | Yes |
+| `< 7.1` | No |
 
 ## Reporting a Vulnerability
 
