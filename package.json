@@ -1,32 +1,37 @@
 {
   "name": "skill-harnesser",
-  "version": "7.0.0",
-  "description": "Enterprise universal skill harnesser, V7 residual neural demand router, cognitive pre-mortem engine, VPU/APU sync orchestrator, and zero-AI-footprint clean-git guard.",
+  "version": "7.1.20127",
+  "description": "Zero-dependency unified skill harnesser (v7.01.020127): fail-closed command gate, baseSha constraint keeper, added-line git guard, supply-chain skill auditor, anti-slop craft catalog, AV media specs, topological multi-wave planner, and typo-tolerant routing.",
   "type": "module",
+  "main": "./scripts/skill-harnesser.mjs",
   "bin": {
-    "skill-harnesser": "./scripts/decide-harness.mjs"
+    "skill-harnesser": "./scripts/skill-harnesser.mjs",
+    "destructive-gate": "./scripts/destructive-gate.mjs",
+    "constraint-keeper": "./scripts/constraint-keeper.mjs",
+    "clean-git": "./scripts/clean-git.mjs",
+    "skill-audit": "./scripts/skill-audit.mjs",
+    "routing-test-kit": "./scripts/routing-test-kit.mjs",
+    "craft-mastery": "./scripts/craft-mastery.mjs",
+    "media-pipeline": "./scripts/media-pipeline.mjs",
+    "workstream-planner": "./scripts/workstream-planner.mjs"
   },
   "exports": {
-    ".": "./scripts/decide-harness.mjs",
-    "./brain": "./scripts/neural-brain.mjs",
-    "./discover": "./scripts/discover-skills.mjs",
-    "./cache": "./scripts/index-cache.mjs",
-    "./thinking": "./scripts/thinking-engine.mjs",
-    "./slicer": "./scripts/context-slicer.mjs",
-    "./models": "./scripts/model-profiles.mjs",
-    "./runtime": "./scripts/runtime-adapter.mjs",
-    "./guards": "./scripts/anti-slop-guard.mjs",
-    "./git-hygiene": "./scripts/git-hygiene-guard.mjs",
-    "./media": "./scripts/media-units.mjs",
-    "./subagents": "./scripts/subagent-orchestrator.mjs",
-    "./planner": "./scripts/workstream-planner.mjs",
-    "./remote": "./scripts/fetch-remote-skill.mjs",
-    "./train": "./scripts/train-brain.mjs"
+    ".": "./scripts/skill-harnesser.mjs",
+    "./destructive-gate": "./scripts/destructive-gate.mjs",
+    "./constraint-keeper": "./scripts/constraint-keeper.mjs",
+    "./clean-git": "./scripts/clean-git.mjs",
+    "./skill-audit": "./scripts/skill-audit.mjs",
+    "./routing-test-kit": "./scripts/routing-test-kit.mjs",
+    "./craft-mastery": "./scripts/craft-mastery.mjs",
+    "./media-pipeline": "./scripts/media-pipeline.mjs",
+    "./workstream-planner": "./scripts/workstream-planner.mjs",
+    "./model-profiles": "./scripts/model-profiles.mjs",
+    "./neural-brain": "./scripts/neural-brain.mjs"
   },
   "scripts": {
     "test": "node scripts/run-tests.mjs",
-    "doctor": "node scripts/decide-harness.mjs --doctor",
-    "train": "node scripts/train-brain.mjs"
+    "bench": "node scripts/bench.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

@@ -2,12 +2,12 @@
 
 ## Supported Versions
 
-Security updates and dependency/static-analysis fixes are maintained for the current `7.0.x` release line:
+Security updates and static-analysis fixes are maintained for the current `v7.01.020127` (`7.1.x`) release line:
 
 | Version | Supported |
 | ------- | --------- |
-| `7.0.x` | Yes |
-| `< 7.0` | No |
+| `v7.01.020127` (`7.1.x`) | Yes |
+| `< 7.1` | No |
 
 ## Reporting a Vulnerability
 
@@ -16,7 +16,7 @@ Please **do not** disclose unpatched security vulnerabilities in public GitHub I
 Instead, report vulnerabilities privately through GitHub's private vulnerability reporting channel:
 
 1. Open the repository **Security** tab -> **Advisories** -> **Report a vulnerability** (`https://github.com/rc2nkqg7vm-lgtm/skill-harnesser/security/advisories/new`).
-2. Include reproduction steps, affected script or module paths (for example `scripts/fetch-remote-skill.mjs`, `scripts/git-hygiene-guard.mjs`, or `scripts/decide-harness.mjs`), and expected vs actual behavior.
+2. Include reproduction steps, affected script paths (for example `scripts/skill-audit.mjs`, `scripts/clean-git.mjs`, `scripts/destructive-gate.mjs`, or `scripts/constraint-keeper.mjs`), and expected vs actual behavior.
 
 ## Response & Disclosure Timeline
 
@@ -26,4 +26,4 @@ Instead, report vulnerabilities privately through GitHub's private vulnerability
 
 ## Scope Notes
 
-`skill-harnesser` enforces zero external runtime dependencies and runs local security vetting (`vetSkillSecurity`), prompt-injection sanitization, secret-leak gates, and staged-git hygiene auditing (`cleanGitAudit`) deterministically in offline Node.js >= 20. Bypassing any of these gates constitutes a security defect.
+`skill-harnesser` enforces zero external runtime dependencies and runs local pre-command gating (`scripts/destructive-gate.mjs`), git diff secret/URI auditing (`scripts/clean-git.mjs`), constraint checking (`scripts/constraint-keeper.mjs`), and fail-closed supply-chain vetting (`scripts/skill-audit.mjs`) in offline Node.js >= 20. Bypassing host-scoped `GITHUB_TOKEN` checks, fail-closed gates, or approval guards constitutes a security defect.
