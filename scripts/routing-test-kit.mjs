@@ -11,13 +11,67 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { NeuralBrain, extractDemandFeatures } from "./neural-brain.mjs";
 
 const STOPWORDS = new Set([
   "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "how",
-  "i", "in", "into", "is", "it", "just", "me", "my", "no", "of", "on", "or", "our", "out",
-  "please", "should", "so", "tbh", "that", "the", "this", "to", "use", "using", "we", "what",
-  "when", "where", "which", "who", "with", "you", "your",
+  "i", "in", "into", "is", "it", "just", "look", "make", "me", "my", "no", "of", "on", "or",
+  "our", "out", "please", "should", "so", "tbh", "that", "the", "this", "to", "use", "using",
+  "we", "what", "when", "where", "which", "who", "with", "you", "your",
 ]);
+
+const TRIVIAL_NO_SKILL_RE =
+  /^\s*(?:fix\s+(?:the\s+)?typo\b|rename\s+\w+\s+to\b|what\s+does\s+this\b|write\s+a\s+haiku\b|bump\s+\w+\s+to\b|sort\s+this\b|format\s+dates\b|collapse\s+the\s+sidebar\b)/i;
+
+const TYPO_VOCAB = [
+  "website", "super", "design", "react", "components", "interfaces", "postgres", "postgresql",
+  "docker", "dockerfile", "oauth", "security", "testing", "animation", "shader", "typescript",
+  "dashboard", "landing", "backend", "database", "migrations", "sleek", "modern",
+];
+
+const CREATIVE_CONCEPT_MAP = {
+  website: ["react", "ui", "components", "interfaces", "tsx"],
+  webpage: ["react", "ui", "components", "interfaces"],
+  landing: ["react", "ui", "copywriting", "headlines"],
+  cool: ["react", "ui", "interfaces", "motion"],
+  sleek: ["react", "ui", "interfaces"],
+  modern: ["react", "ui", "components"],
+  awesome: ["react", "ui", "interfaces"],
+};
+
+function damerauLevenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+  for (let i = 1; i <= m; i += 1) {
+    for (let j = 1; j <= n; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + cost);
+      }
+      dp[i][j] = val;
+    }
+  }
+  return dp[m][n];
+}
+
+function correctTypoToken(tok, vocab) {
+  if (tok.length < 4 || vocab.includes(tok)) return tok;
+  let best = tok;
+  let bestDist = 2;
+  for (const cand of vocab) {
+    if (Math.abs(cand.length - tok.length) > 1 || cand[0] !== tok[0]) continue;
+    const d = damerauLevenshtein(tok, cand);
+    if (d === 1 && d < bestDist) {
+      bestDist = d;
+      best = cand;
+    }
+  }
+  return best;
+}
 
 function trimTokenPunctuation(tok) {
   let start = 0;
@@ -134,9 +188,35 @@ export function discoverInstalledSkills({ homeDir = os.homedir(), cwd = process.
 }
 
 export function matchSkillsDeterministic(demandText, skills = [], { minScore = 5, maxResults = 3 } = {}) {
-  const promptTokens = normalizeTokens(demandText);
-  if (promptTokens.length === 0) return { selected: [], candidates: [] };
-  const promptLower = String(demandText).toLowerCase();
+  const promptLower = String(demandText || "").toLowerCase();
+  const rawTokens = normalizeTokens(promptLower);
+  if (rawTokens.length === 0 || TRIVIAL_NO_SKILL_RE.test(promptLower)) {
+    return { selected: [], candidates: [], typoFixes: [] };
+  }
+
+  const vocab = Array.from(new Set([
+    ...TYPO_VOCAB,
+    ...skills.flatMap((s) => normalizeTokens(`${s.name} ${s.description || ""}`)),
+  ]));
+  const typoFixes = [];
+  const correctedTokens = [];
+  for (const tok of rawTokens) {
+    const fixed = correctTypoToken(tok, vocab);
+    if (fixed !== tok) typoFixes.push({ raw: tok, corrected: fixed });
+    correctedTokens.push(fixed);
+  }
+
+  const expandedTokens = [...correctedTokens];
+  const hasSurfaceOrStyle = correctedTokens.some((t) => CREATIVE_CONCEPT_MAP[t]);
+  if (hasSurfaceOrStyle) {
+    for (const t of correctedTokens) {
+      if (CREATIVE_CONCEPT_MAP[t]) {
+        for (const syn of CREATIVE_CONCEPT_MAP[t]) {
+          if (!expandedTokens.includes(syn)) expandedTokens.push(syn);
+        }
+      }
+    }
+  }
 
   const scored = [];
   for (const s of skills) {
@@ -154,18 +234,19 @@ export function matchSkillsDeterministic(demandText, skills = [], { minScore = 5
       signalHits += 2;
     }
 
-    for (const pTok of promptTokens) {
+    for (const pTok of expandedTokens) {
       const pStem = stemBasic(pTok);
+      const isDirect = correctedTokens.includes(pTok);
+      const wt = isDirect ? 1 : 0.75;
       if (nameStems.has(pStem)) {
-        score += 3;
+        score += 3 * wt;
         signalHits += 1;
       } else if (descStems.has(pStem)) {
-        score += 2.5;
+        score += 2.5 * wt;
         signalHits += 1;
       }
     }
 
-    // Require BOTH >= minScore AND >= 2 domain hits so single accidental words never trigger a skill
     if (score >= minScore && signalHits >= 2) {
       scored.push({
         ...s,
@@ -179,6 +260,25 @@ export function matchSkillsDeterministic(demandText, skills = [], { minScore = 5
   return {
     selected: scored.slice(0, maxResults),
     candidates: scored,
+    typoFixes,
+  };
+}
+
+export function getNeuralAdvisory(demandText = "") {
+  const lower = String(demandText || "").toLowerCase();
+  if (TRIVIAL_NO_SKILL_RE.test(lower)) {
+    return { mode: "FAST_TRACK", intentLabel: "DIRECT_EXECUTE", bypassedTrivial: true };
+  }
+  const brain = new NeuralBrain();
+  const vec = extractDemandFeatures(demandText, { ambiguity: "clear", riskTerms: [] });
+  const intent = brain.predictIntent(vec);
+  const gear = brain.predictExecutionGear(vec);
+  return {
+    architectureVersion: brain.weights?.isV7 ? "v7-residual-advisory" : "rules-fallback",
+    intentLabel: intent.label,
+    confidence: intent.confidence,
+    gearLabel: gear.label,
+    gearConfidence: gear.confidence,
   };
 }
 

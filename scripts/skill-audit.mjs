@@ -360,6 +360,39 @@ async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = DEFAUL
   }
 }
 
+export async function searchRemoteSkills(query, opts = {}) {
+  const fetchImpl = opts.fetchImpl || globalThis.fetch;
+  const limit = opts.limit || 8;
+  const minStars = Number.isFinite(opts.minStars) ? opts.minStars : 200;
+  const timeoutMs = opts.timeoutMs || DEFAULT_TIMEOUT_MS;
+  const outboundQuery = String(query || "").trim();
+  if (!outboundQuery) throw new Error("Non-empty search query required.");
+
+  const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(`${outboundQuery} SKILL.md`)}&sort=stars&order=desc&per_page=${Math.max(limit * 2, 12)}`;
+  const res = await fetchWithTimeout(fetchImpl, url, { headers: buildHeadersForUrl(url) }, timeoutMs);
+  if (!res.ok) {
+    throw new Error(`GitHub search failed (${res.status} ${res.statusText || ""})`);
+  }
+  const data = await res.json();
+  const items = Array.isArray(data.items) ? data.items : [];
+  const results = items
+    .filter((it) => it && it.full_name && (it.stargazers_count || 0) >= minStars)
+    .slice(0, limit)
+    .map((it) => ({
+      repo: it.full_name,
+      stars: it.stargazers_count || 0,
+      description: it.description || "",
+      url: it.html_url || `https://github.com/${it.full_name}`,
+      requiresHumanApproval: true,
+    }));
+
+  return {
+    outboundQuery,
+    minStars,
+    results,
+  };
+}
+
 export async function vetRemoteSkill(sourceInput, opts = {}) {
   const fetchImpl = opts.fetchImpl || globalThis.fetch;
   const timeoutMs = opts.timeoutMs || DEFAULT_TIMEOUT_MS;
@@ -563,7 +596,10 @@ function parseCli(argv) {
         `APPROVAL_REQUIRED: Self-approval flag '${arg}' is removed. Use interactive TTY approval or host confirmation.`
       );
     }
-    if (arg === "--vet" && i + 1 < argv.length) {
+    if (arg === "--search" && i + 1 < argv.length) {
+      opts.mode = "search";
+      opts.value = argv[++i];
+    } else if (arg === "--vet" && i + 1 < argv.length) {
       opts.mode = "vet";
       opts.value = argv[++i];
     } else if (arg === "--install" && i + 1 < argv.length) {
@@ -597,10 +633,16 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
         [
           "Usage: node scripts/skill-audit.mjs <command>",
           "  --lint-file <path/to/SKILL.md> [--json]",
+          "  --search <query> [--json]            (opt-in remote search; discloses query words)",
           "  --vet <owner/repo[@ref]|https-url> [--path <subpath>] [--allow-raw-url] [--json]",
           "  --install <owner/repo[@ref]> [--path <subpath>] [--target-dir <dir>] [--json]  (interactive TTY confirmation required)",
         ].join("\n")
       );
+      return;
+    }
+    if (opts.mode === "search") {
+      const searchOut = await searchRemoteSkills(opts.value);
+      console.log(JSON.stringify(searchOut, null, 2));
       return;
     }
     if (opts.mode === "lint") {

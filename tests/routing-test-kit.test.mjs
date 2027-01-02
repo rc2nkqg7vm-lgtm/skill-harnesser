@@ -75,5 +75,10 @@ describe("routing-test-kit threshold gating & multi-host plugin discovery TDD", 
     const evalRes = evaluateRoutingSuite(suite, STUB_SKILLS);
     assert.equal(evalRes.emptyPassRate, 1, `Expected 100% empty on no-skill prompts, got ${JSON.stringify(evalRes.failures)}`);
     assert.ok(evalRes.truePositiveRate >= 0.9, `Expected >=90% TP rate, got ${evalRes.truePositiveRate}`);
+
+    // Vague & typo-ridden creative prompt expansion ("websit", "supr cool") MUST recover matching UI/motion skills
+    const vagueFuzzy = matchSkillsDeterministic("make my websit look supr cool and sleek", STUB_SKILLS);
+    assert.ok(vagueFuzzy.selected.some((s) => s.name === "react-ui"), `Expected react-ui for vague creative ask, got ${JSON.stringify(vagueFuzzy.selected)}`);
+    assert.ok(Array.isArray(vagueFuzzy.typoFixes) && vagueFuzzy.typoFixes.some((t) => t.corrected === "website"));
   });
 });

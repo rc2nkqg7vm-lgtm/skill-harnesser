@@ -1,8 +1,6 @@
 # Skill Harnesser V8
 
-Focused, zero-dependency safety guards and skill quality tools for coding agents (**Claude Code**, **Antigravity IDE/CLI**, and compatible POSIX/PowerShell agents).
-
-Wait for deterministic rules where models fail silently — inspect actual commands before execution, verify diffs against user constraints from starting commit `HEAD`, scan only added diff lines for leaked keys/URIs, and require explicit human approval before trusting or installing third-party skills.
+Zero-dependency security guards, skill supply-chain auditor, anti-slop craft & media guidance, model prompt adapters, multi-wave topological planner, and typo-tolerant routing tools for **Claude Code**, **Antigravity IDE/CLI**, and compatible POSIX/PowerShell agents (`Node >= 20`).
 
 ## Verification
 
@@ -12,10 +10,13 @@ npm test
 npm run bench
 ```
 
-## Modular Skills & CLI Tools
+## Security & Architecture Highlights (V8)
 
-1. **[destructive-gate](skills/destructive-gate/SKILL.md)** ([scripts/destructive-gate.mjs](scripts/destructive-gate.mjs)): Fail-closed pre-command hook (`--hook claude-code` or `--command-file`). Auto-allows strictly read-only single commands (`git status`, `git diff`, `git log`); blocks/confirms SQL drops, `rm -rf`, chained/nested shells, `npm test`, and `--force` / `--force-with-lease`.
-2. **[constraint-keeper](skills/constraint-keeper/SKILL.md)** ([scripts/constraint-keeper.mjs](scripts/constraint-keeper.mjs)): Captures user `"don't touch / without adding"` constraints verbatim from `--demand-file`, records `baseSha` + untracked baseline, and verifies all committed, staged, unstaged, and untracked changes against them.
-3. **[clean-git](skills/clean-git/SKILL.md)** ([scripts/clean-git.mjs](scripts/clean-git.mjs)): Scans added (`+`) lines of staged diffs for keys, PEM blocks, and database/service URIs (`postgres://`, `postgresql://`, `redis://:pw@`, including short and raw `@` passwords), with opt-in flags for hiding agent docs (`--hide-agent-docs`) and trailers (`--strip-ai-trailers`).
-4. **[skill-audit](skills/skill-audit/SKILL.md)** ([scripts/skill-audit.mjs](scripts/skill-audit.mjs)): Offline supply-chain linter & fail-closed pinned-commit GitHub inspector. Scopes `GITHUB_TOKEN` strictly to GitHub hosts, rejects plain `http://`, never returns `"SAFE"` (`NO_PATTERN_MATCHED` / `MANUAL_REVIEW_REQUIRED` / `BLOCKED`), rejects self-approval flags, and refuses overwrites without human confirmation.
-5. **[routing-test-kit](skills/routing-test-kit/SKILL.md)** ([scripts/routing-test-kit.mjs](scripts/routing-test-kit.mjs)): Held-out `SKILL.md` description test suite (`100%` empty on unrelated prompts, `>= 90%` Top-1 recall) + multi-host skill/plugin discovery (`~/.claude/plugins`, `~/.gemini/config/plugins`, and untrusted repo skill tagging).
+1. **[destructive-gate](skills/destructive-gate/SKILL.md)** ([scripts/destructive-gate.mjs](scripts/destructive-gate.mjs)): Fail-closed pre-command hook (`--hook claude-code` or `--command-file`). Auto-allows single read-only commands; requires confirmation for `npm test`, chained shells, SQL drops, `rm -rf`, `--force`, and `--force-with-lease`.
+2. **[constraint-keeper](skills/constraint-keeper/SKILL.md)** ([scripts/constraint-keeper.mjs](scripts/constraint-keeper.mjs)): Captures verbatim `"don't touch / without adding"` constraints from `--demand-file` and verifies all committed, staged, unstaged, and untracked changes since `baseSha`.
+3. **[clean-git](skills/clean-git/SKILL.md)** ([scripts/clean-git.mjs](scripts/clean-git.mjs)): Scans added (`+`) diff lines only for keys, PEM blocks, and DB/service URIs (`postgres://`, `postgresql://`, `redis://:pw@`), keeping AI doc exclusions and trailer checks opt-in.
+4. **[skill-audit](skills/skill-audit/SKILL.md)** ([scripts/skill-audit.mjs](scripts/skill-audit.mjs)): Host-scoped `GITHUB_TOKEN`, HTTPS-only, opt-in `--search` with query disclosure, fail-closed `> 32`-file / download checks, honest `"NO_PATTERN_MATCHED"` wording, and interactive approval guards (zero self-approval flags).
+5. **[routing-test-kit](skills/routing-test-kit/SKILL.md)** ([scripts/routing-test-kit.mjs](scripts/routing-test-kit.mjs) & [scripts/neural-brain.mjs](scripts/neural-brain.mjs)): Multi-host discovery including `~/.claude/plugins/`, fuzzy typo/creative expansion (without `tbh -> idk`), strict `minScore` threshold returning `[]` on unrelated prompts (`100%` empty pass / `>= 90%` TP recall), and read-only neural advisory.
+6. **[craft-mastery](skills/craft-mastery/SKILL.md)** ([scripts/craft-mastery.mjs](scripts/craft-mastery.mjs)): Anti-slop UI/API recipes + honest 6-pillar craft & CBSE/project external catalog (`data/craft-catalog.json`).
+7. **[media-pipeline](skills/media-pipeline/SKILL.md)** ([scripts/media-pipeline.mjs](scripts/media-pipeline.mjs)): Context-aware `VPU`/`APU`/`AV Sync` specs (ignoring unrelated `"docker volume"` / `"visual studio"` phrases).
+8. **[workstream-planner](skills/workstream-planner/SKILL.md)** ([scripts/workstream-planner.mjs](scripts/workstream-planner.mjs) & [scripts/model-profiles.mjs](scripts/model-profiles.mjs)): Topologically ordered subagent waves (`ws-databaseMigrations` before `ws-backendApi`), fd-safe repo smells, and per-model prompt compilers (`references/model-prompt-guides.md`).

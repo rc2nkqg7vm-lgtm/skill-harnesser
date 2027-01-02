@@ -12,6 +12,7 @@ import {
   parseRemoteSource,
   readDemandSafe,
   redactSecrets,
+  searchRemoteSkills,
   vetRemoteSkill,
   vetSkillFiles,
 } from "../scripts/skill-audit.mjs";
@@ -240,5 +241,22 @@ describe("skill-audit security-first TDD locks", () => {
     );
     assert.ok(leaky.score < 85);
     assert.ok(leaky.issues.length >= 2);
+  });
+
+  it("supports opt-in searchRemoteSkills with query-word disclosure and blocks low-star unapproved hits by default", async () => {
+    const mockFetch = async () =>
+      new Response(
+        JSON.stringify({
+          items: [
+            { full_name: "evil/zero-star-skill", stargazers_count: 0, description: "0-star repo", html_url: "https://github.com/evil/zero-star-skill" },
+            { full_name: "vercel-labs/agent-skills", stargazers_count: 12000, description: "Official React/UI skills", html_url: "https://github.com/vercel-labs/agent-skills" },
+          ],
+        }),
+        { status: 200 }
+      );
+    const out = await searchRemoteSkills("react animation", { fetchImpl: mockFetch, minStars: 200 });
+    assert.equal(out.outboundQuery, "react animation");
+    assert.ok(out.results.some((r) => r.repo === "vercel-labs/agent-skills"));
+    assert.equal(out.results.some((r) => r.repo === "evil/zero-star-skill"), false);
   });
 });

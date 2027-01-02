@@ -1,21 +1,29 @@
 {
   "name": "skill-harnesser",
   "version": "8.0.0",
-  "description": "Zero-dependency guardrails for coding agents: fail-closed destructive command gate, baseSha constraint keeper, added-line secret scanner, supply-chain skill auditor, and description routing test kit.",
+  "description": "Zero-dependency security guards, constraint keeper, fail-closed skill auditor, anti-slop craft catalog, media AV specs, model prompt adapters, multi-wave planner, and typo-tolerant routing test kit.",
   "type": "module",
   "bin": {
     "destructive-gate": "./scripts/destructive-gate.mjs",
     "constraint-keeper": "./scripts/constraint-keeper.mjs",
     "clean-git": "./scripts/clean-git.mjs",
     "skill-audit": "./scripts/skill-audit.mjs",
-    "routing-test-kit": "./scripts/routing-test-kit.mjs"
+    "routing-test-kit": "./scripts/routing-test-kit.mjs",
+    "craft-mastery": "./scripts/craft-mastery.mjs",
+    "media-pipeline": "./scripts/media-pipeline.mjs",
+    "workstream-planner": "./scripts/workstream-planner.mjs"
   },
   "exports": {
     "./destructive-gate": "./scripts/destructive-gate.mjs",
     "./constraint-keeper": "./scripts/constraint-keeper.mjs",
     "./clean-git": "./scripts/clean-git.mjs",
     "./skill-audit": "./scripts/skill-audit.mjs",
-    "./routing-test-kit": "./scripts/routing-test-kit.mjs"
+    "./routing-test-kit": "./scripts/routing-test-kit.mjs",
+    "./craft-mastery": "./scripts/craft-mastery.mjs",
+    "./media-pipeline": "./scripts/media-pipeline.mjs",
+    "./workstream-planner": "./scripts/workstream-planner.mjs",
+    "./model-profiles": "./scripts/model-profiles.mjs",
+    "./neural-brain": "./scripts/neural-brain.mjs"
   },
   "scripts": {
     "test": "node scripts/run-tests.mjs",
