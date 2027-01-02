@@ -46,12 +46,14 @@ export function runDoctorCheck() {
     "skills/craft-mastery/SKILL.md",
     "skills/media-pipeline/SKILL.md",
     "skills/workstream-planner/SKILL.md",
+    "skills/self-training/SKILL.md",
     "scripts/skill-harnesser.mjs",
     "scripts/destructive-gate.mjs",
     "scripts/constraint-keeper.mjs",
     "scripts/clean-git.mjs",
     "scripts/skill-audit.mjs",
     "scripts/routing-test-kit.mjs",
+    "scripts/self-trainer.mjs",
     "scripts/craft-mastery.mjs",
     "scripts/media-pipeline.mjs",
     "scripts/workstream-planner.mjs",
@@ -74,6 +76,7 @@ export function runDoctorCheck() {
     "skills/craft-mastery/SKILL.md",
     "skills/media-pipeline/SKILL.md",
     "skills/workstream-planner/SKILL.md",
+    "skills/self-training/SKILL.md",
   ];
   const sdoResults = skillFiles.map((rel) => {
     const full = path.join(ROOT_DIR, rel);

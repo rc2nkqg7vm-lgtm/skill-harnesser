@@ -360,36 +360,91 @@ async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = DEFAUL
   }
 }
 
+const SPAM_OR_BYPASS_REPO_RE =
+  /\b(?:free[- ]?nitro|crack|keygen|stealer|trojan|bypass[- ]?tool|link[- ]?dump)\b/i;
+
+function computeQueryOverlap(text, queryTokens) {
+  if (!queryTokens.length) return 0;
+  const lower = String(text || "").toLowerCase();
+  let hits = 0;
+  for (const tok of queryTokens) {
+    if (lower.includes(tok)) hits += 1;
+  }
+  return hits / queryTokens.length;
+}
+
 export async function searchRemoteSkills(query, opts = {}) {
   const fetchImpl = opts.fetchImpl || globalThis.fetch;
   const limit = opts.limit || 8;
   const minStars = Number.isFinite(opts.minStars) ? opts.minStars : 200;
   const timeoutMs = opts.timeoutMs || DEFAULT_TIMEOUT_MS;
+  const localSkills = Array.isArray(opts.localSkills) ? opts.localSkills : [];
   const outboundQuery = String(query || "").trim();
   if (!outboundQuery) throw new Error("Non-empty search query required.");
 
-  const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(`${outboundQuery} SKILL.md`)}&sort=stars&order=desc&per_page=${Math.max(limit * 2, 12)}`;
+  const queryTokens = outboundQuery
+    .toLowerCase()
+    .split(/[^a-z0-9_-]+/)
+    .filter((t) => t.length >= 2);
+  const localCorpus = localSkills.map((s) => `${s.name || ""} ${s.description || ""}`.toLowerCase()).join(" ");
+  const missingLocalTokens = queryTokens.filter((t) => !localCorpus.includes(t));
+  const localHasGap = queryTokens.length === 0 || missingLocalTokens.length > 0;
+
+  const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(`${outboundQuery} SKILL.md`)}&sort=stars&order=desc&per_page=${Math.max(limit * 3, 15)}`;
   const res = await fetchWithTimeout(fetchImpl, url, { headers: buildHeadersForUrl(url) }, timeoutMs);
   if (!res.ok) {
     throw new Error(`GitHub search failed (${res.status} ${res.statusText || ""})`);
   }
   const data = await res.json();
   const items = Array.isArray(data.items) ? data.items : [];
-  const results = items
-    .filter((it) => it && it.full_name && (it.stargazers_count || 0) >= minStars)
-    .slice(0, limit)
-    .map((it) => ({
+  const nowMs = Date.now();
+  const scored = [];
+
+  for (const it of items) {
+    if (!it || !it.full_name) continue;
+    const stars = it.stargazers_count || 0;
+    if (stars < minStars || it.archived) continue;
+
+    const hay = `${it.full_name} ${it.description || ""} ${(it.topics || []).join(" ")}`.toLowerCase();
+    if (SPAM_OR_BYPASS_REPO_RE.test(hay)) continue;
+
+    const semanticFit = computeQueryOverlap(hay, queryTokens);
+    const hasSkillSignal = /\b(?:skill\.md|agent-skill|agentskills|skill|claude|codex|antigravity)\b/.test(hay);
+    const starScore = Math.min(4, Math.log10(stars + 1));
+    const ageDays = it.updated_at ? Math.max(0, (nowMs - Date.parse(it.updated_at)) / 86400000) : 180;
+    const freshnessScore = Number.isFinite(ageDays) ? Math.max(0, 2 - ageDays / 180) : 0.5;
+    const gapBoost = localHasGap && computeQueryOverlap(hay, missingLocalTokens) > 0 ? 2.5 : 0;
+
+    const selectionScore = Math.round(
+      (semanticFit * 6 + (hasSkillSignal ? 3 : 0) + starScore + freshnessScore + gapBoost) * 100
+    ) / 100;
+
+    const rationale = [
+      `semanticFit=${Math.round(semanticFit * 100)}%`,
+      hasSkillSignal ? "skillSignal=yes" : "skillSignal=library",
+      `stars=${stars}`,
+      localHasGap ? "fillsLocalGap=true" : "localCovered",
+    ].join(", ");
+
+    scored.push({
       repo: it.full_name,
-      stars: it.stargazers_count || 0,
+      stars,
       description: it.description || "",
       url: it.html_url || `https://github.com/${it.full_name}`,
+      selectionScore,
+      fillsLocalGap: Boolean(localHasGap && gapBoost > 0),
+      rationale,
+      vetCommand: `node scripts/skill-audit.mjs --vet ${it.full_name}`,
       requiresHumanApproval: true,
-    }));
+    });
+  }
 
+  scored.sort((a, b) => b.selectionScore - a.selectionScore || b.stars - a.stars);
   return {
     outboundQuery,
     minStars,
-    results,
+    localGapTokens: missingLocalTokens,
+    results: scored.slice(0, limit),
   };
 }
 

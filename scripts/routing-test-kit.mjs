@@ -11,7 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { NeuralBrain, extractDemandFeatures } from "./neural-brain.mjs";
+import { NeuralBrain, computeTeamSynergyBoost, extractDemandFeatures } from "./neural-brain.mjs";
 
 const STOPWORDS = new Set([
   "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "how",
@@ -264,30 +264,106 @@ export function matchSkillsDeterministic(demandText, skills = [], { minScore = 5
   };
 }
 
-export function getNeuralAdvisory(demandText = "") {
+function detectPreMortemClashes(lowerText, constraints = null) {
+  const clashes = [];
+  const noDeps = Boolean(constraints?.noNewDependencies || /\b(?:without adding (?:any )?dependenc|no new dependenc)\b/.test(lowerText));
+  if (noDeps && /\b(?:install|add package|npm install|yarn add)\b/.test(lowerText)) {
+    clashes.push({ severity: "HIGH", resolution: "Spec Clash: Resolve dependency freeze vs install request before coding." });
+  }
+  if (/\b(?:stripe|webhook|oauth|secret|postgres)\b/.test(lowerText) && /\b(?:no server|client[- ]?only|static only|without (?:adding )?(?:client|server) routes)\b/.test(lowerText)) {
+    clashes.push({ severity: "HIGH", resolution: "Spec Clash: Secrets, DB access, and webhooks require server execution boundaries." });
+  }
+  if (/\b(?:drop|truncate|wipe|force[- ]?push|delete all)\b/.test(lowerText) && /\b(?:quickly|no check|skip test|without test)\b/.test(lowerText)) {
+    clashes.push({ severity: "CRITICAL", resolution: "Spec Clash: Destructive mutation requires one-way-door verification and explicit approval." });
+  }
+  return clashes;
+}
+
+export function getNeuralAdvisory(demandText = "", { selectedSkills = [], constraints = null, userWeightsPath = null } = {}) {
   const lower = String(demandText || "").toLowerCase();
   if (TRIVIAL_NO_SKILL_RE.test(lower)) {
-    return { mode: "FAST_TRACK", intentLabel: "DIRECT_EXECUTE", bypassedTrivial: true };
+    return {
+      mode: "FAST_TRACK",
+      intentLabel: "DIRECT_EXECUTE",
+      gearLabel: "FAST_TRACK",
+      reversibility: "two-way-door",
+      bypassedTrivial: true,
+      specClashes: [],
+      synergyPairs: {},
+      reasoningTrace: {
+        pattern: "DIRECT_EXIT",
+        steps: ["Step 1: Trivial single-token ask detected -> skip heavy planning cleanly."],
+      },
+    };
   }
-  const brain = new NeuralBrain();
+
+  const isIrreversible =
+    /\b(?:drop\s+(?:the\s+|a\s+|all\s+)?(?:\w+\s+){0,2}(?:table|database|schema)|truncate\b|wipe\s+(?:the\s+)?(?:db|database)|force[- ]?push|git\s+push\s+[^\r\n]*(?:--force|-f)|rm\s+-rf|rotate\s+(?:prod|production)\s+keys|delete\s+all)\b/i.test(
+      lower
+    );
+
+  const weightsOverride =
+    userWeightsPath && fs.existsSync(userWeightsPath)
+      ? (() => {
+          try {
+            return JSON.parse(fs.readFileSync(userWeightsPath, "utf8"));
+          } catch {
+            return null;
+          }
+        })()
+      : null;
+
+  const brain = new NeuralBrain(weightsOverride);
   const vec = extractDemandFeatures({
     craftDensity: /\b(?:cool|sleek|modern|polish|beautiful|design|redesign|ui)\b/.test(lower) ? 0.8 : 0.1,
     bugDensity: /\b(?:bug|error|broken|crash|fail|slow|timeout)\b/.test(lower) ? 0.8 : 0,
     authSecurityRisk: /\b(?:auth|oauth|jwt|rbac|secret|password|security)\b/.test(lower) ? 0.9 : 0,
     paymentBillingRisk: /\b(?:stripe|billing|payment|webhook|checkout)\b/.test(lower) ? 0.9 : 0,
-    dbDataLossRisk: /\b(?:postgres|postgresql|sql|migration|schema|drop|truncate)\b/.test(lower) ? 0.8 : 0,
+    dbDataLossRisk: /\b(?:postgres|postgresql|sql|migration|schema|drop|truncate)\b/.test(lower) ? 0.9 : 0,
+    prodDeployRisk: /\b(?:production|prod|force[- ]?push|main)\b/.test(lower) ? 0.8 : 0,
     webUiSurface: /\b(?:react|ui|website|landing|dashboard|css|tailwind)\b/.test(lower) ? 0.9 : 0,
     backendApiSurface: /\b(?:api|backend|server|endpoint|database|worker)\b/.test(lower) ? 0.8 : 0,
     domainTokenCountNorm: Math.min(1, normalizeTokens(lower).length / 10),
+    irreversibleDoorRisk: isIrreversible ? 1 : 0,
   });
+
   const intent = brain.predictIntent(vec);
-  const gear = brain.predictExecutionGear(vec);
+  const rawGear = brain.predictExecutionGear(vec);
+  const gearLabel = isIrreversible && rawGear.label === "FAST_TRACK" ? "CRAFT_OR_RISK" : rawGear.label;
+  const specClashes = detectPreMortemClashes(lower, constraints);
+
+  const synergyPairs = {};
+  for (const s of selectedSkills) {
+    synergyPairs[s.name] = computeTeamSynergyBoost(selectedSkills, s.name);
+  }
+
+  const thinkingPattern = isIrreversible
+    ? "PRE_MORTEM_SAFETY"
+    : specClashes.length > 0
+      ? "COUNTERFACTUAL_CLASH_RESOLUTION"
+      : Object.keys(synergyPairs).length >= 2
+        ? "SYNERGY_MULTI_SYSTEM"
+        : "FIRST_PRINCIPLES";
+
+  const reasoningTrace = {
+    pattern: thinkingPattern,
+    steps: [
+      `Step 1 (Signals): Extracted ${selectedSkills.length} trusted skill match(es); db/auth/prod risk=${isIrreversible ? "HIGH" : "normal"}.`,
+      `Step 2 (Reversibility & Clashes): Classified ${isIrreversible ? "one-way-door (locked)" : "two-way-door"} with ${specClashes.length} spec-clash(es).`,
+      `Step 3 (Synergy & Calibration): Neural intent=${intent.label} (${intent.confidence}), gear=${gearLabel} (${rawGear.confidence}); verified via hard safety rules.`,
+    ],
+  };
+
   return {
-    architectureVersion: brain.weights?.isV7 ? "v7-residual-advisory" : "rules-fallback",
+    architectureVersion: brain.weights?.isV7 ? "v7-residual-reasoning" : "rules-fallback",
     intentLabel: intent.label,
     confidence: intent.confidence,
-    gearLabel: gear.label,
-    gearConfidence: gear.confidence,
+    gearLabel,
+    gearConfidence: rawGear.confidence,
+    reversibility: isIrreversible ? "one-way-door" : "two-way-door",
+    specClashes,
+    synergyPairs,
+    reasoningTrace,
   };
 }
 

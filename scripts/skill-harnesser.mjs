@@ -56,7 +56,10 @@ export async function runUnifiedHarness({
   const untrustedProjectSkills = installedSkills.filter((s) => s.untrustedProjectSkill);
 
   const routing = matchSkillsDeterministic(redactedDemand, trustedSkills);
-  const neuralAdvisory = getNeuralAdvisory(redactedDemand);
+  const neuralAdvisory = getNeuralAdvisory(redactedDemand, {
+    selectedSkills: routing.selected,
+    constraints,
+  });
 
   const craft = buildAntiSlopAndMasteryContract({
     demandText: redactedDemand,
@@ -94,7 +97,7 @@ export async function runUnifiedHarness({
 
   let remoteSearch = null;
   if (remoteSearchQuery) {
-    remoteSearch = await searchRemoteSkills(remoteSearchQuery);
+    remoteSearch = await searchRemoteSkills(remoteSearchQuery, { localSkills: trustedSkills });
   }
 
   return {
@@ -205,6 +208,15 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     }
     if (!res.gitHygiene.clean) {
       console.log("Git Leaks:", res.gitHygiene.leaks.map((l) => `${l.kind}:${l.path}`).join(", "));
+    }
+    if (res.neuralAdvisory.specClashes?.length > 0) {
+      console.log("Pre-Mortem Clashes:", res.neuralAdvisory.specClashes.map((c) => `[${c.severity}] ${c.resolution}`).join(" | "));
+    }
+    if (res.neuralAdvisory.reasoningTrace?.steps?.length > 0) {
+      console.log("Reasoning Trace:", res.neuralAdvisory.reasoningTrace.steps.join(" -> "));
+    }
+    if (res.craft.creativeBrief?.remixIdeas?.length > 0) {
+      console.log(`Creative Direction (${res.craft.creativeBrief.name}): ${res.craft.creativeBrief.remixIdeas[0]}`);
     }
     if (res.modelAdapter?.compiledPrompt) {
       console.log("\n### Model Prompt Adapter");

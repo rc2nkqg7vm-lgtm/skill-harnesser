@@ -23,6 +23,7 @@ node scripts/skill-harnesser.mjs --demand-file /tmp/demand.txt --cwd . --model a
 - **UI/API Anti-Slop & Craft Catalog:** [skills/craft-mastery/SKILL.md](skills/craft-mastery/SKILL.md) (`node scripts/craft-mastery.mjs`)
 - **Audio/Video Sync Specs:** [skills/media-pipeline/SKILL.md](skills/media-pipeline/SKILL.md) (`node scripts/media-pipeline.mjs`)
 - **Multi-Wave Subagents & Model Prompts:** [skills/workstream-planner/SKILL.md](skills/workstream-planner/SKILL.md) (`node scripts/workstream-planner.mjs`)
+- **Guarded User Calibration:** [skills/self-training/SKILL.md](skills/self-training/SKILL.md) (`node scripts/self-trainer.mjs`)
 
 ## Core Rules
 

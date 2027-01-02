@@ -75,6 +75,18 @@ describe("skill-harnesser unified orchestration & end-to-end linkage TDD", () =>
       const wDb = res.subagentPlan.dispatchWaves.findIndex((w) => w.includes("ws-databaseMigrations"));
       const wApi = res.subagentPlan.dispatchWaves.findIndex((w) => w.includes("ws-backendApi"));
       assert.ok(wDb >= 0 && wApi > wDb);
+
+      // Deep Neural Thinking & Logic assertions
+      assert.ok(res.neuralAdvisory.reasoningTrace && res.neuralAdvisory.reasoningTrace.steps.length >= 3);
+      assert.ok(Array.isArray(res.neuralAdvisory.specClashes));
+      assert.ok(res.neuralAdvisory.synergyPairs && typeof res.neuralAdvisory.synergyPairs === "object");
+
+      // Spec-clash + destructive irreversibility truth lock: neural brain can NEVER mark DB drops reversible
+      const dropPrompt = path.join(tmp, "drop.txt");
+      fs.writeFileSync(dropPrompt, "drop the users table in production quickly without adding client routes", "utf8");
+      const riskyRes = await runUnifiedHarness({ demandFile: dropPrompt, cwd: repo, homeDir: home });
+      assert.equal(riskyRes.neuralAdvisory.reversibility, "one-way-door");
+      assert.equal(riskyRes.neuralAdvisory.gearLabel === "FAST_TRACK", false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
