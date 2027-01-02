@@ -1,30 +1,21 @@
-# Skill Harnesser V7
+# Skill Harnesser V8
 
-Zero-dependency universal AI skill router, **V7 Residual Wide-and-Deep Neural Brain** (`40 -> 96 -> 64 + skip`), cognitive pre-mortem engine, visual/audio pipeline orchestrator (`VPU` / `APU`), and zero-AI-footprint clean-git guard (`Node >= 20`, zero external npm dependencies).
+Focused, zero-dependency safety guards and skill quality tools for coding agents (**Claude Code**, **Antigravity IDE/CLI**, and compatible POSIX/PowerShell agents).
 
-## Quick Verification
+Wait for deterministic rules where models fail silently — inspect actual commands before execution, verify diffs against user constraints from starting commit `HEAD`, scan only added diff lines for leaked keys/URIs, and require explicit human approval before trusting or installing third-party skills.
+
+## Verification
 
 ```bash
 npm run doctor
 npm test
+npm run bench
 ```
 
-## CLI Usage
+## Modular Skills & CLI Tools
 
-```bash
-node scripts/decide-harness.mjs --cwd "<workspace>" --model "auto" --remote --demand "<raw prompt>"
-node scripts/decide-harness.mjs --doctor --json
-node scripts/decide-harness.mjs --help
-```
-
-## Package Architecture
-
-- [SKILL.md](SKILL.md): Compact agent entry instructions (`<450` words, SDO-verified).
-- [scripts/decide-harness.mjs](scripts/decide-harness.mjs): 3-stage ensemble CLI router, `--doctor`, `--checkpoint` / `--reharness`, and per-user `--feedback auto --retrain`.
-- [scripts/neural-brain.mjs](scripts/neural-brain.mjs) & [scripts/train-brain.mjs](scripts/train-brain.mjs): Residual 4-head neural network (`intentHead`, `topologyHead`, `gearHead`, `candidateHead`), 256-dim multi-field embeddings, and 2-hop synergy graph.
-- [scripts/thinking-engine.mjs](scripts/thinking-engine.mjs) & [scripts/context-slicer.mjs](scripts/context-slicer.mjs): Protected negation invariants, stack-trace panic triage, reversibility doors, spec-clash detection, and progressive doc slicing.
-- [scripts/anti-slop-guard.mjs](scripts/anti-slop-guard.mjs), [scripts/media-units.mjs](scripts/media-units.mjs), [scripts/git-hygiene-guard.mjs](scripts/git-hygiene-guard.mjs): Always-on UI/backend/security gates, VPU/APU AV-sync waves, and `.git/info/exclude` + secret diff protection.
-- [scripts/model-profiles.mjs](scripts/model-profiles.mjs) & [scripts/runtime-adapter.mjs](scripts/runtime-adapter.mjs): Universal 2025–2027 model adapters and host detection (`antigravity`, `claude-code`, `cursor`, `codex`, `windsurf`, `opencode`, `gemini-cli`, `github-copilot`, `cline`).
-- [scripts/fetch-remote-skill.mjs](scripts/fetch-remote-skill.mjs): GitHub search, SHA pinning, supply-chain security vetting, SDO auditing, README-to-skill synthesis, and isolated remote caching.
-- [scripts/workstream-planner.mjs](scripts/workstream-planner.mjs) & [scripts/subagent-orchestrator.mjs](scripts/subagent-orchestrator.mjs): Monorepo complexity assessment, 3-wave dependency plans, and subagent dispatch packets.
-- [references/](references/): Detailed taxonomy, harness compositions, craft catalog, model adaptation, and vendor prompting guides.
+1. **[destructive-gate](skills/destructive-gate/SKILL.md)** ([scripts/destructive-gate.mjs](scripts/destructive-gate.mjs)): Fail-closed pre-command hook (`--hook claude-code` or `--command-file`). Auto-allows strictly read-only single commands (`git status`, `git diff`, `git log`); blocks/confirms SQL drops, `rm -rf`, chained/nested shells, `npm test`, and `--force` / `--force-with-lease`.
+2. **[constraint-keeper](skills/constraint-keeper/SKILL.md)** ([scripts/constraint-keeper.mjs](scripts/constraint-keeper.mjs)): Captures user `"don't touch / without adding"` constraints verbatim from `--demand-file`, records `baseSha` + untracked baseline, and verifies all committed, staged, unstaged, and untracked changes against them.
+3. **[clean-git](skills/clean-git/SKILL.md)** ([scripts/clean-git.mjs](scripts/clean-git.mjs)): Scans added (`+`) lines of staged diffs for keys, PEM blocks, and database/service URIs (`postgres://`, `postgresql://`, `redis://:pw@`, including short and raw `@` passwords), with opt-in flags for hiding agent docs (`--hide-agent-docs`) and trailers (`--strip-ai-trailers`).
+4. **[skill-audit](skills/skill-audit/SKILL.md)** ([scripts/skill-audit.mjs](scripts/skill-audit.mjs)): Offline supply-chain linter & fail-closed pinned-commit GitHub inspector. Scopes `GITHUB_TOKEN` strictly to GitHub hosts, rejects plain `http://`, never returns `"SAFE"` (`NO_PATTERN_MATCHED` / `MANUAL_REVIEW_REQUIRED` / `BLOCKED`), rejects self-approval flags, and refuses overwrites without human confirmation.
+5. **[routing-test-kit](skills/routing-test-kit/SKILL.md)** ([scripts/routing-test-kit.mjs](scripts/routing-test-kit.mjs)): Held-out `SKILL.md` description test suite (`100%` empty on unrelated prompts, `>= 90%` Top-1 recall) + multi-host skill/plugin discovery (`~/.claude/plugins`, `~/.gemini/config/plugins`, and untrusted repo skill tagging).

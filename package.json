@@ -1,32 +1,26 @@
 {
   "name": "skill-harnesser",
-  "version": "7.0.0",
-  "description": "Enterprise universal skill harnesser, V7 residual neural demand router, cognitive pre-mortem engine, VPU/APU sync orchestrator, and zero-AI-footprint clean-git guard.",
+  "version": "8.0.0",
+  "description": "Zero-dependency guardrails for coding agents: fail-closed destructive command gate, baseSha constraint keeper, added-line secret scanner, supply-chain skill auditor, and description routing test kit.",
   "type": "module",
   "bin": {
-    "skill-harnesser": "./scripts/decide-harness.mjs"
+    "destructive-gate": "./scripts/destructive-gate.mjs",
+    "constraint-keeper": "./scripts/constraint-keeper.mjs",
+    "clean-git": "./scripts/clean-git.mjs",
+    "skill-audit": "./scripts/skill-audit.mjs",
+    "routing-test-kit": "./scripts/routing-test-kit.mjs"
   },
   "exports": {
-    ".": "./scripts/decide-harness.mjs",
-    "./brain": "./scripts/neural-brain.mjs",
-    "./discover": "./scripts/discover-skills.mjs",
-    "./cache": "./scripts/index-cache.mjs",
-    "./thinking": "./scripts/thinking-engine.mjs",
-    "./slicer": "./scripts/context-slicer.mjs",
-    "./models": "./scripts/model-profiles.mjs",
-    "./runtime": "./scripts/runtime-adapter.mjs",
-    "./guards": "./scripts/anti-slop-guard.mjs",
-    "./git-hygiene": "./scripts/git-hygiene-guard.mjs",
-    "./media": "./scripts/media-units.mjs",
-    "./subagents": "./scripts/subagent-orchestrator.mjs",
-    "./planner": "./scripts/workstream-planner.mjs",
-    "./remote": "./scripts/fetch-remote-skill.mjs",
-    "./train": "./scripts/train-brain.mjs"
+    "./destructive-gate": "./scripts/destructive-gate.mjs",
+    "./constraint-keeper": "./scripts/constraint-keeper.mjs",
+    "./clean-git": "./scripts/clean-git.mjs",
+    "./skill-audit": "./scripts/skill-audit.mjs",
+    "./routing-test-kit": "./scripts/routing-test-kit.mjs"
   },
   "scripts": {
     "test": "node scripts/run-tests.mjs",
-    "doctor": "node scripts/decide-harness.mjs --doctor",
-    "train": "node scripts/train-brain.mjs"
+    "bench": "node scripts/bench.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Cross-platform sequential test runner compatible with Node >= 20 on
- * Windows, macOS, and Linux without --test-isolation flag differences.
+ * Sequential test runner compatible with Node >= 20 on Windows, macOS, and Linux.
+ * Runs ALL test files even after a failure and prints an aggregated summary.
  */
 
 import { spawnSync } from "node:child_process";
@@ -16,6 +16,7 @@ const files = fs
   .filter((f) => f.endsWith(".test.mjs"))
   .sort();
 
+const failures = [];
 for (const file of files) {
   const fullPath = path.join(testsDir, file);
   console.log(`\n=== Running ${file} ===`);
@@ -24,8 +25,15 @@ for (const file of files) {
     stdio: "inherit",
   });
   if (res.status !== 0) {
-    process.exit(res.status || 1);
+    failures.push({ file, status: res.status ?? 1 });
   }
 }
 
-console.log(`\n[PASS] All ${files.length} test suites passed cleanly.`);
+console.log(`\n=== Test Summary: ${files.length - failures.length}/${files.length} suites passed ===`);
+if (failures.length > 0) {
+  for (const f of failures) {
+    console.error(`[FAIL] ${f.file} (exit ${f.status})`);
+  }
+  process.exit(1);
+}
+console.log(`[PASS] All ${files.length} test suites passed cleanly.`);

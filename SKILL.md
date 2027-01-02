@@ -1,46 +1,21 @@
 ---
 name: skill-harnesser
-description: Use when a prompt is vague, typo-heavy, panicked with stack traces, media-heavy (video/audio/UI), or multi-subsystem, before picking among overlapping skills or specialist agents, editing auth/billing/DB code, or committing/pushing to git.
+description: Use when a session involves destructive shell/git/SQL commands, protected files or dependency constraints, staged git secrets, auditing external skills, or testing SKILL.md descriptions in Claude Code or Antigravity. Skip for simple single-file typos or general Q&A.
 ---
 
-# Skill Harnesser V7
+# Skill Harnesser V8
 
-**Core Principle:** Run Phase 1 *before* opening subsystem files; lock invariants, root cause, media sync, and git safety before editing. **Violating the letter of verification, `scopeLock`, secret, or clean-git rules is violating their spirit.**
-- **Bounds:** Skip for trivial 1-line Q&A unless auth, DB, secrets, UI, or git apply. In shell-free hosts, enforce invariants, server-only secrets, anti-slop, and `.git/info/exclude` manually.
+Use the focused guard tools below when the task calls for deterministic checks rather than guessing. Never pass raw user prompts inside shell double quotes or `echo "..."`; write prompts or commands to a file using the host file tool first.
 
-## Phase 1: Triage, Invariants & Vibe Rescue
+## Choose the Right Guard
 
-Run `node "<skill-harnesser-dir>/scripts/decide-harness.mjs" --cwd "<workspace>" --model "auto" --remote --demand "<raw>"`:
-- **Invariants:** Terms after *"without breaking / preserve / leave alone / don't touch"* lock regression checks only.
-- **Stack-Trace & Vibe Rescue:** Errors (`CORS`, `Hydration`, `TypeError`, `401`/`500`) + panic lock `scopeLock: true` (fix root bug; freeze UI rewrites). Vibes (*"Linear/Stripe/Apple"*) expand polish/auth defaults.
-- **VPU/APU Gate:** Media asks (`FFmpeg`, `Remotion`, `ducking`, `beat-sync`) lock **Wave 0 Audio (`-14..-16 LUFS`) -> Wave 1 Visual (`yuv420p`, `dpr <= 2`) -> Wave 2 `ffprobe` + QA**.
+- **Before risky shell, git, or SQL commands:** Follow [skills/destructive-gate/SKILL.md](skills/destructive-gate/SKILL.md) using `node scripts/destructive-gate.mjs`.
+- **When the user says "don't touch X" or "no new dependencies":** Follow [skills/constraint-keeper/SKILL.md](skills/constraint-keeper/SKILL.md) using `node scripts/constraint-keeper.mjs`.
+- **Before `git commit` or `git push`:** Follow [skills/clean-git/SKILL.md](skills/clean-git/SKILL.md) using `node scripts/clean-git.mjs`.
+- **Before reading or installing any external or untrusted repo skill:** Follow [skills/skill-audit/SKILL.md](skills/skill-audit/SKILL.md) using `node scripts/skill-audit.mjs`.
+- **When testing or debugging `SKILL.md` triggering across large skill folders:** Follow [skills/routing-test-kit/SKILL.md](skills/routing-test-kit/SKILL.md) using `node scripts/routing-test-kit.mjs`.
 
-## Phase 2: Model Compiling & Options
+## Core Safety Rules
 
-Pass `--help` for CLI flags (`--user-id`, `--host`, `--plan`, `--checkpoint`, `--reharness`, `--clean-git`, `--feedback auto --retrain`). Use `--no-taste` **ONLY** on explicit unstyled asks. Adapts per model ([model-prompt-guides.md](references/model-prompt-guides.md)).
-
-## Phase 3: Ephemeral Remote Discovery & Promotion
-
-`--remote` vets GitHub + curated packs (blocking injection/BiDi/exfil/scripts), extracts `rules/*.md`, synthesizes verified repos (`>= 200` stars), and runs from `.cache/users/<hash>/remote-cache/`. Promote via `node "<skill-harnesser-dir>/scripts/fetch-remote-skill.mjs" --promote <cached-dir>`.
-
-## Phase 4–5: Shaping Contracts & Subagents
-
-- **Recipes:** Apply `masteryContract` (`Art Direction -> Typography -> Motion -> Loading/Empty/Error/Mobile`; backend Zod/Pydantic + authz + upload/SSRF checks). See [demand-taxonomy.md](references/demand-taxonomy.md) and [harness-patterns.md](references/harness-patterns.md).
-- **Subagents (`subagentDispatchPlan`):** Run Wave 1 `writeGlobs` respecting `maxConcurrent`/`dispatchWaves` when `useSubagents=true`; require `status`, `changedFiles`, `verifyOutput`, `openRisks`, plus `browser` (`flash`) QA.
-
-## Phase 6: Clean-Git & Verification Gate
-
-Run `verifyCommands` and `git-hygiene-guard.mjs`: keep plans, `CLAUDE.md`, `AGENTS.md`, `.env*`, keys (`*.pem`/`id_rsa*`), chats, and `.gemini`/`.claude`/`.cursor` in `.git/info/exclude`, stripping AI trailers and secret diffs before staging.
-
-## Red Flags (Hard Stops)
-
-| Rationalization | Reality |
-| :--- | :--- |
-| "Check repo first, run harnesser after" | Run Phase 1 before editing or guessing skills. |
-| "Put secret in `NEXT_PUBLIC_*` / `apiKey`" | Secrets stay server-only in `.env.local` + `.gitignore`. |
-| "Pass `--no-taste` to go faster" | Anti-slop stays on unless user asks for bare UI. |
-| "Redesign UI while fixing CORS/401" | `scopeLock: true`: fix root bug; freeze UI rewrites. |
-| "Only UI changed, skip security" | Auth, webhooks, uploads, SSRF, `.env`, DB invoke `security-review`. |
-| "Apply raw URL without `--vet`" | Run `fetch-remote-skill.mjs` to block injection/exfil/scripts. |
-| "Clean git later before push" | Exclude AI/env/key files upfront; never stage secret diffs. |
-| "Skip or cite stale/mocked `verifyCommands`" | Run fresh checks *after* final edit; observe exit `0`. |
+1. Require interactive human or host confirmation before installing, overwriting, or running mutating/chained commands; keep external skill lookups opt-in and offline by default.
+2. Never report checks as passing without running `node scripts/run-tests.mjs` or `node scripts/doctor.mjs` after your final edit.
