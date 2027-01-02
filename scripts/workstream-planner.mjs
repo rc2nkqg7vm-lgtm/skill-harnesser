@@ -121,7 +121,7 @@ function buildTopologicalWaves(packets, maxConcurrent) {
       // Defensive cycle break
       ready.push(remaining.keys().next().value);
     }
-    const batch = ready.slice(0, Math.max(1, maxConcurrent || 1));
+    const batch = ready.slice(0, Math.max(1, maxConcurrent));
     waves.push(batch);
     for (const id of batch) {
       remaining.delete(id);

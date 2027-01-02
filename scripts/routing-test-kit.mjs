@@ -270,7 +270,16 @@ export function getNeuralAdvisory(demandText = "") {
     return { mode: "FAST_TRACK", intentLabel: "DIRECT_EXECUTE", bypassedTrivial: true };
   }
   const brain = new NeuralBrain();
-  const vec = extractDemandFeatures(demandText, { ambiguity: "clear", riskTerms: [] });
+  const vec = extractDemandFeatures({
+    craftDensity: /\b(?:cool|sleek|modern|polish|beautiful|design|redesign|ui)\b/.test(lower) ? 0.8 : 0.1,
+    bugDensity: /\b(?:bug|error|broken|crash|fail|slow|timeout)\b/.test(lower) ? 0.8 : 0,
+    authSecurityRisk: /\b(?:auth|oauth|jwt|rbac|secret|password|security)\b/.test(lower) ? 0.9 : 0,
+    paymentBillingRisk: /\b(?:stripe|billing|payment|webhook|checkout)\b/.test(lower) ? 0.9 : 0,
+    dbDataLossRisk: /\b(?:postgres|postgresql|sql|migration|schema|drop|truncate)\b/.test(lower) ? 0.8 : 0,
+    webUiSurface: /\b(?:react|ui|website|landing|dashboard|css|tailwind)\b/.test(lower) ? 0.9 : 0,
+    backendApiSurface: /\b(?:api|backend|server|endpoint|database|worker)\b/.test(lower) ? 0.8 : 0,
+    domainTokenCountNorm: Math.min(1, normalizeTokens(lower).length / 10),
+  });
   const intent = brain.predictIntent(vec);
   const gear = brain.predictExecutionGear(vec);
   return {
