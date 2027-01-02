@@ -297,21 +297,20 @@ export function getNeuralAdvisory(demandText = "", { selectedSkills = [], constr
     };
   }
 
+  const normLower = lower.replace(/[ \t]+/g, " ");
   const isIrreversible =
-    /\b(?:drop\s+(?:the\s+|a\s+|all\s+)?(?:\w+\s+){0,2}(?:table|database|schema)|truncate\b|wipe\s+(?:the\s+)?(?:db|database)|force[- ]?push|git\s+push\s+[^\r\n]*(?:--force|-f)|rm\s+-rf|rotate\s+(?:prod|production)\s+keys|delete\s+all)\b/i.test(
-      lower
-    );
+    /\b(?:drop (?:the |a |all )?(?:[a-z0-9_]+ ){0,2}(?:table|database|schema)|truncate\b|wipe (?:the )?(?:db|database)|force[- ]?push|rm -rf|rotate (?:prod|production) keys|delete all)\b/i.test(
+      normLower
+    ) || (/\bgit push\b/i.test(normLower) && /(?:^| )(?:--force\b|-[a-z]*f\b)/i.test(normLower));
 
-  const weightsOverride =
-    userWeightsPath && fs.existsSync(userWeightsPath)
-      ? (() => {
-          try {
-            return JSON.parse(fs.readFileSync(userWeightsPath, "utf8"));
-          } catch {
-            return null;
-          }
-        })()
-      : null;
+  let weightsOverride = null;
+  if (userWeightsPath) {
+    try {
+      weightsOverride = JSON.parse(fs.readFileSync(userWeightsPath, "utf8"));
+    } catch {
+      weightsOverride = null;
+    }
+  }
 
   const brain = new NeuralBrain(weightsOverride);
   const vec = extractDemandFeatures({

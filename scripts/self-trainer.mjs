@@ -101,9 +101,14 @@ export function resolveIsolatedUserDir(stateDir, userId) {
 }
 
 function loadExistingLog(logPath) {
-  if (!fs.existsSync(logPath)) return [];
+  let content = "";
+  try {
+    content = fs.readFileSync(logPath, "utf8");
+  } catch {
+    return [];
+  }
   const rows = [];
-  for (const line of fs.readFileSync(logPath, "utf8").split(/\r?\n/)) {
+  for (const line of content.split(/\r?\n/)) {
     if (!line.trim()) continue;
     try {
       rows.push(JSON.parse(line));
@@ -144,9 +149,12 @@ export function runGuardedSelfTraining({
     }
   }
 
-  const baseRaw = fs.existsSync(userWeightsPath)
-    ? JSON.parse(fs.readFileSync(userWeightsPath, "utf8"))
-    : NeuralBrain.loadWeightsFromDisk(shippedPath) || { version: 7, isV7: false, userBias: {} };
+  let baseRaw = null;
+  try {
+    baseRaw = JSON.parse(fs.readFileSync(userWeightsPath, "utf8"));
+  } catch {
+    baseRaw = NeuralBrain.loadWeightsFromDisk(shippedPath) || { version: 7, isV7: false, userBias: {} };
+  }
 
   const updatedBias = { ...(baseRaw.userBias || {}) };
   for (const item of accepted) {
