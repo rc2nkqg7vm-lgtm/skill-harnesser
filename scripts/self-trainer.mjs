@@ -23,8 +23,14 @@ import { evaluateRoutingSuite, discoverInstalledSkills } from "./routing-test-ki
 const TRIVIAL_RE =
   /^\s*(?:fix\s+(?:the\s+)?typo\b|rename\s+\w+\s+to\b|what\s+does\s+this\b|write\s+a\s+haiku\b|bump\s+\w+\s+to\b)/i;
 
-const DESTRUCTIVE_PROMPT_RE =
-  /\b(?:drop\s+(?:the\s+|a\s+|all\s+)?(?:\w+\s+){0,2}(?:table|database|schema)|truncate\s+(?:table\s+)?\w+|force[- ]?push|git\s+push\s+[^\r\n]*(?:--force|-f)|wipe\s+(?:the\s+)?(?:db|database)|rm\s+-rf)\b/i;
+const DESTRUCTIVE_WORDS_RE =
+  /\b(?:drop (?:the |a |all )?(?:[a-z0-9_]+ ){0,2}(?:table|database|schema)|truncate (?:table )?[a-z0-9_]+|force[- ]?push|wipe (?:the )?(?:db|database)|rm -rf)\b/i;
+
+function isDestructivePrompt(text) {
+  const norm = String(text || "").replace(/[ \t]+/g, " ");
+  if (DESTRUCTIVE_WORDS_RE.test(norm)) return true;
+  return /\bgit push\b/i.test(norm) && /(?:^| )(?:--force\b|-[a-z]*f\b)/i.test(norm);
+}
 
 const ALLOWED_SOURCES = new Set(["ci-verified", "test-verified", "human-feedback"]);
 const ALLOWED_OUTCOMES = new Set(["verified-pass", "verified-fail", "human-good", "human-bad"]);
@@ -64,7 +70,7 @@ export function evaluateTrainingSampleGuard(sample = {}, { existingSamples = [] 
     return { accepted: false, reason: "Rejected trivial single-token edit (would cause over-triggering)." };
   }
 
-  if (DESTRUCTIVE_PROMPT_RE.test(redactedDemand) && !sample.explicitDestructiveConfirmation) {
+  if (isDestructivePrompt(redactedDemand) && !sample.explicitDestructiveConfirmation) {
     return { accepted: false, reason: "Rejected destructive/safety-sensitive prompt from unguarded training." };
   }
 
