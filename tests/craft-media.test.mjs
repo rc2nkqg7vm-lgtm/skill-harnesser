@@ -13,6 +13,11 @@ describe("craft-mastery & media-pipeline restored V7 features with V8 bug fixes"
     assert.ok(webContract.frontendRecipe.length >= 3);
     assert.ok(webContract.backendRecipe.length >= 2);
 
+    // Art direction, creative tokens, typography, motion curve, and cross-pillar remixes must be rich & tailored
+    assert.ok(webContract.creativeBrief && webContract.creativeBrief.paletteTokens && webContract.creativeBrief.motionCurve);
+    assert.ok(Array.isArray(webContract.creativeBrief.remixIdeas) && webContract.creativeBrief.remixIdeas.length >= 2);
+    assert.ok(webContract.creativeBrief.pillarBlend.length >= 2);
+
     // Simple button-label typo should NOT trigger heavy UI redesign boilerplate
     const typoContract = buildAntiSlopAndMasteryContract({ demandText: "fix the typo in the button label" });
     assert.equal(typoContract.antiSlopActive, false);
@@ -30,12 +35,10 @@ describe("craft-mastery & media-pipeline restored V7 features with V8 bug fixes"
   });
 
   it("triggers VPU/APU on genuine video/audio tasks while blocking false positives on docker volume / sound right / visual studio", () => {
-    // B5 false-positive checks MUST stay inactive
     assert.equal(buildMediaPipeline({ demandText: "inspect the docker volume" }).apu.active, false);
     assert.equal(buildMediaPipeline({ demandText: "does this plan sound right" }).apu.active, false);
     assert.equal(buildMediaPipeline({ demandText: "open in visual studio code" }).vpu.active, false);
 
-    // Genuine media asks MUST activate VPU / APU / AV Sync cleanly
     const av = buildMediaPipeline({
       demandText: "render 1080p remotion video reel with ffmpeg subtitles and duck background music loudness to -14 LUFS",
     });

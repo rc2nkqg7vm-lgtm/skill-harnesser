@@ -13,7 +13,8 @@
     "routing-test-kit": "./scripts/routing-test-kit.mjs",
     "craft-mastery": "./scripts/craft-mastery.mjs",
     "media-pipeline": "./scripts/media-pipeline.mjs",
-    "workstream-planner": "./scripts/workstream-planner.mjs"
+    "workstream-planner": "./scripts/workstream-planner.mjs",
+    "self-trainer": "./scripts/self-trainer.mjs"
   },
   "exports": {
     ".": "./scripts/skill-harnesser.mjs",
@@ -26,7 +27,8 @@
     "./media-pipeline": "./scripts/media-pipeline.mjs",
     "./workstream-planner": "./scripts/workstream-planner.mjs",
     "./model-profiles": "./scripts/model-profiles.mjs",
-    "./neural-brain": "./scripts/neural-brain.mjs"
+    "./neural-brain": "./scripts/neural-brain.mjs",
+    "./self-trainer": "./scripts/self-trainer.mjs"
   },
   "scripts": {
     "test": "node scripts/run-tests.mjs",

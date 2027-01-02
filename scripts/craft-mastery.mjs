@@ -49,21 +49,77 @@ function loadCraftCatalog() {
   return cachedCatalog;
 }
 
-function chooseArtDirection(demandText = "") {
+const CREATIVE_DIRECTIONS = [
+  {
+    id: "liquid-glass",
+    re: /\b(?:liquid|glass|apple|macos|blur|lens|spatial)\b/,
+    name: "Refracting Tactile Glass",
+    paletteTokens: { surface: "#f5f7fa", ink: "#0f172a", accent: "#0071e3", muted: "rgba(15,23,42,0.08)" },
+    typographyPairing: "SF Pro / Plus Jakarta Sans display + Inter body + JetBrains Mono numerals",
+    motionCurve: "cubic-bezier(0.22, 1, 0.36, 1) (260ms optical snap, spring stiffness 280 / damping 26)",
+    pillarBlend: ["Taste", "UI", "Motion"],
+    remixIdeas: [
+      "Translucent layered nav lens with subtle backdrop-filter blur and 1px inner specular highlight.",
+      "Micro-tilt hero showcase frame using pointer-tracked transform inside prefers-reduced-motion guards.",
+    ],
+  },
+  {
+    id: "paper-print",
+    re: /\b(?:paper|sketch|notebook|looseleaf|hand-drawn|journal|cbse|project|school|poster)\b/,
+    name: "Warm Ink & Archival Paper",
+    paletteTokens: { surface: "#faf7f2", ink: "#1c1917", accent: "#b45309", muted: "#e7e0d4" },
+    typographyPairing: "Newsreader / Instrument Serif display + IBM Plex Sans body + monospace captions",
+    motionCurve: "cubic-bezier(0.25, 0.8, 0.25, 1) (stroke-draw reveals, zero bouncy overshoot)",
+    pillarBlend: ["Taste", "UI", "Projects"],
+    remixIdeas: [
+      "Editorial index ruler with hairline border rules, margin callouts, and tabular-nums figure labels.",
+      "Hand-drawn SVG callout connectors with stroke-dashoffset progressive reveal on scroll.",
+    ],
+  },
+  {
+    id: "dark-editorial",
+    re: /\b(?:linear|dark|terminal|devtools|cli|ascii|cyber|monochrome)\b/,
+    name: "High-Contrast Dark Editorial",
+    paletteTokens: { surface: "#0b0d10", ink: "#f3f4f6", accent: "#38bdf8", muted: "rgba(255,255,255,0.08)" },
+    typographyPairing: "Geist / Space Grotesk tight-tracked display + Inter body + JetBrains Mono code",
+    motionCurve: "cubic-bezier(0.16, 1, 0.3, 1) (180ms crisp command-palette transitions)",
+    pillarBlend: ["Taste", "UI", "Motion"],
+    remixIdeas: [
+      "1px hairline bento grid with keyboard command palette (Cmd+K) and live focus ring telemetry.",
+      "Subtle monospace status ticker or animated ASCII hairline divider.",
+    ],
+  },
+  {
+    id: "webgl-spatial",
+    re: /\b(?:3d|spatial|world|webgl|threejs|shader|glsl|immersive|volumetric|clouds)\b/,
+    name: "Spatial Canvas & Restraint HUD",
+    paletteTokens: { surface: "#07090f", ink: "#eef2ff", accent: "#818cf8", muted: "rgba(129,140,248,0.14)" },
+    typographyPairing: "Syne / Clash Display hero + Inter HUD + JetBrains Mono camera coords",
+    motionCurve: "damped lerp(0.08) camera easing synced with ScrollTrigger / ViewTransition phases",
+    pillarBlend: ["Taste", "Texture", "Worlds"],
+    remixIdeas: [
+      "Full-bleed shader canvas locked at dpr <= 2 framed by minimal pinned HUD typography.",
+      "Kubelka-Munk physical pigment gradient skybox with pointer-reactive rim lighting.",
+    ],
+  },
+];
+
+function buildCreativeBrief(demandText = "") {
   const lower = demandText.toLowerCase();
-  if (/\b(?:liquid|glass|apple|macos|blur|lens)\b/.test(lower)) {
-    return "Refracting Tactile Glass (high-contrast ink over translucent layered panes)";
-  }
-  if (/\b(?:paper|sketch|notebook|looseleaf|hand-drawn|journal)\b/.test(lower)) {
-    return "Warm Ink & Paper (crisp hairline borders, paper grain, tabular accents)";
-  }
-  if (/\b(?:linear|dark|terminal|devtools|cli|ascii|cyber)\b/.test(lower)) {
-    return "High-Contrast Dark Editorial (sharp 1px borders, monochrome + 1 restrained signal color)";
-  }
-  if (/\b(?:3d|spatial|world|webgl|threejs|shader|immersive)\b/.test(lower)) {
-    return "Spatial Canvas & Restraint HUD (depth-first 3D viewport framed by clean editorial chrome)";
-  }
-  return "Intentional Product Editorial (domain-specific palette, clear typographic hierarchy, measured whitespace)";
+  const matched = CREATIVE_DIRECTIONS.find((d) => d.re.test(lower));
+  if (matched) return matched;
+  return {
+    id: "product-editorial",
+    name: "Intentional Product Editorial",
+    paletteTokens: { surface: "#fcfcfd", ink: "#111827", accent: "#2563eb", muted: "#f1f5f9" },
+    typographyPairing: "Bricolage Grotesque / Instrument Sans display + Inter body + JetBrains Mono metrics",
+    motionCurve: "cubic-bezier(0.22, 1, 0.36, 1) (220ms compositor-only transform & opacity transitions)",
+    pillarBlend: ["Taste", "UI", "Motion"],
+    remixIdeas: [
+      "Asymmetric split hero anchored by one live interactive product preview instead of generic 3-card clutter.",
+      "Shared-element ViewTransition state choreography + tabular-nums KPI counter strip.",
+    ],
+  };
 }
 
 export function buildAntiSlopAndMasteryContract({
@@ -84,14 +140,15 @@ export function buildAntiSlopAndMasteryContract({
 
   const blendedSkills = noTaste ? [] : BLEND_TASTE_CANDIDATES.filter((n) => availSet.has(n));
   const antiSlopActive = !noTaste && hasUserSurface;
-  const artDirection = antiSlopActive ? chooseArtDirection(demandText) : null;
+  const creativeBrief = antiSlopActive ? buildCreativeBrief(demandText) : null;
+  const artDirection = creativeBrief ? creativeBrief.name : null;
 
   const frontendRecipe = antiSlopActive
     ? [
-        `Art Direction: Build with ${artDirection} — one dominant visual anchor, deliberate asymmetric spacing, and a single restrained accent hue.`,
-        "Typography & Copy: Pair explicit display + body/mono weights, apply tabular-nums on metrics, and keep domain copy concise.",
-        "Interactive States & Motion: Isolate client effects in leaf boundaries, animate only transform/opacity inside prefers-reduced-motion guards, and ship loading/empty/error/focus-visible/mobile states.",
-        "Browser Proof: Verify interactive flows, keyboard navigation, and zero console errors before finishing.",
+        `Art Direction (${creativeBrief.name}): Palette surface=${creativeBrief.paletteTokens.surface}, ink=${creativeBrief.paletteTokens.ink}, accent=${creativeBrief.paletteTokens.accent}; pillars=${creativeBrief.pillarBlend.join("+")}.`,
+        `Typography & Motion: ${creativeBrief.typographyPairing}; timing=${creativeBrief.motionCurve}.`,
+        `Creative Remix: ${creativeBrief.remixIdeas[0]}`,
+        "States & Browser Proof: Isolate client effects in leaf boundaries, wrap motion in prefers-reduced-motion, ship loading/empty/error/mobile states, and verify zero console errors.",
       ]
     : [];
 
@@ -127,6 +184,7 @@ export function buildAntiSlopAndMasteryContract({
     antiSlopActive,
     independentFallbackUsed: antiSlopActive && blendedSkills.length === 0,
     artDirection,
+    creativeBrief,
     blendedSkills,
     frontendRecipe,
     backendRecipe,

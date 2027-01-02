@@ -258,5 +258,43 @@ describe("skill-audit security-first TDD locks", () => {
     assert.equal(out.outboundQuery, "react animation");
     assert.ok(out.results.some((r) => r.repo === "vercel-labs/agent-skills"));
     assert.equal(out.results.some((r) => r.repo === "evil/zero-star-skill"), false);
+
+    // GitHub Skill Selection Brain: ranks ecosystem SKILL.md quality + gap coverage + freshness over raw noise
+    const brainFetch = async () =>
+      new Response(
+        JSON.stringify({
+          items: [
+            {
+              full_name: "spam/free-nitro-awesome-list",
+              stargazers_count: 9000,
+              updated_at: "2022-01-01T00:00:00Z",
+              archived: true,
+              description: "Huge awesome link dump free-nitro bypass crack",
+              topics: ["awesome-list"],
+              html_url: "https://github.com/spam/free-nitro-awesome-list",
+            },
+            {
+              full_name: "greensock/gsap-agent-skill",
+              stargazers_count: 1400,
+              updated_at: new Date().toISOString(),
+              archived: false,
+              description: "Official GSAP animation SKILL.md for ScrollTrigger keyframes and reduced-motion timelines",
+              topics: ["agent-skill", "gsap", "animation"],
+              html_url: "https://github.com/greensock/gsap-agent-skill",
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    const smart = await searchRemoteSkills("smooth GSAP scroll animation timeline", {
+      fetchImpl: brainFetch,
+      minStars: 200,
+      localSkills: [{ name: "postgres-review", description: "PostgreSQL SQL tuning." }],
+    });
+    assert.equal(smart.results[0].repo, "greensock/gsap-agent-skill");
+    assert.ok(smart.results[0].selectionScore > 0);
+    assert.equal(smart.results[0].fillsLocalGap, true);
+    assert.ok(smart.results[0].vetCommand.includes("--vet greensock/gsap-agent-skill"));
+    assert.equal(smart.results.some((r) => r.repo === "spam/free-nitro-awesome-list"), false);
   });
 });

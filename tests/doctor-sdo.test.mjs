@@ -17,6 +17,7 @@ const SKILL_PATHS = [
   "skills/craft-mastery/SKILL.md",
   "skills/media-pipeline/SKILL.md",
   "skills/workstream-planner/SKILL.md",
+  "skills/self-training/SKILL.md",
 ];
 
 describe("V8 complete modular packaging, SDO compliance, and fail-closed invariants", () => {
@@ -29,7 +30,7 @@ describe("V8 complete modular packaging, SDO compliance, and fail-closed invaria
     assert.equal(triv.bypassedTrivial, true);
   });
 
-  it("ensures all 9 modular SKILL.md files score 100/100 SDO under 300 words with safe --demand-file/--command-file inputs", () => {
+  it("ensures all 10 modular SKILL.md files score 100/100 SDO under 300 words with safe --demand-file/--command-file inputs", () => {
     for (const rel of SKILL_PATHS) {
       const content = fs.readFileSync(path.resolve(rel), "utf8");
       const audit = auditSkillQuality(content);
