@@ -16,7 +16,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const ALLOW_SINGLE_RE =
-  /^(?:git[ \t]+(?:status|diff|log|show|rev-parse)(?:[ \t]+[^\r\n;&|`$<>]+)?|git[ \t]+branch(?:[ \t]+(?:--show-current|--list|-a|-r|--all))?|ls(?:[ \t]+[^\r\n;&|`$<>]+)?|pwd|dir|which[ \t]+[a-z0-9_.-]+|where[ \t]+[a-z0-9_.-]+|(?:node|git)[ \t]+(?:--version|-v))$/i;
+  /^(?:git[ \t]+(?:status|diff|log|show|rev-parse)(?:[ \t]+[^ \t\r\n;&|`$<>][^\r\n;&|`$<>]*)?|git[ \t]+branch(?:[ \t]+(?:--show-current|--list|-a|-r|--all))?|ls(?:[ \t]+[^ \t\r\n;&|`$<>][^\r\n;&|`$<>]*)?|pwd|dir|which[ \t]+[a-z0-9_.-]+|where[ \t]+[a-z0-9_.-]+|(?:node|git)[ \t]+(?:--version|-v))$/i;
 
 const DESTRUCTIVE_RULES = [
   {

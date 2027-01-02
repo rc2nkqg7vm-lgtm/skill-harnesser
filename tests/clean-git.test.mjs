@@ -27,7 +27,7 @@ describe("clean-git added-line scanning & opt-in team policy TDD", () => {
     assert.equal(addedOnly, "const apiKey = process.env.API_KEY;");
     assert.equal(scanTextForSecrets(addedOnly).length, 0);
 
-    const deleteRes = cleanGitAudit("/tmp/nonexistent", {
+    const deleteRes = cleanGitAudit(null, {
       stagedFiles: ["src/config.js"],
       diffText: deleteSecretDiff,
     });
@@ -41,7 +41,7 @@ describe("clean-git added-line scanning & opt-in team policy TDD", () => {
       "@@ -1 +1,2 @@",
       '+const db = "redis://:my@secret@cache.internal:6379/0";',
     ].join("\n");
-    const addRes = cleanGitAudit("/tmp/nonexistent", {
+    const addRes = cleanGitAudit(null, {
       stagedFiles: ["src/config.js"],
       diffText: addSecretDiff,
     });
@@ -57,13 +57,13 @@ describe("clean-git added-line scanning & opt-in team policy TDD", () => {
       "+Co-Authored-By: Claude <noreply@anthropic.com>",
     ].join("\n");
 
-    const defaultAudit = cleanGitAudit("/tmp/nonexistent", {
+    const defaultAudit = cleanGitAudit(null, {
       stagedFiles: ["CLAUDE.md", "AGENTS.md"],
       diffText: teamDiff,
     });
     assert.equal(defaultAudit.clean, true);
 
-    const strictAudit = cleanGitAudit("/tmp/nonexistent", {
+    const strictAudit = cleanGitAudit(null, {
       stagedFiles: ["CLAUDE.md", "AGENTS.md"],
       diffText: teamDiff,
       hideAgentDocs: true,

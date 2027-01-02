@@ -198,6 +198,9 @@ export function scanTextForAiFootprints(text = "") {
 }
 
 export function ensureLocalGitExcludes(cwd, { hideAgentDocs = false, dryRun = true } = {}) {
+  if (!cwd) {
+    return { isGitRepo: false, excludePath: null, added: [] };
+  }
   const gitDir = path.join(cwd, ".git");
   if (!fs.existsSync(gitDir)) {
     return { isGitRepo: false, excludePath: null, added: [] };

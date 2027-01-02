@@ -20,7 +20,9 @@ const CLAUSE_PREFIX_RE =
 const CLAUSE_STOP_RE = /\.(?=\s|$)|[,;\n]|\band (?:then|please|fix|refactor|update|implement|add|build|create)\b/i;
 
 function normalizePathSlashes(p) {
-  return String(p || "").replace(/\\/g, "/").replace(/\/+$/, "");
+  let s = String(p || "").replace(/\\/g, "/");
+  while (s.endsWith("/")) s = s.slice(0, -1);
+  return s;
 }
 
 function readPackageDeps(pkgJsonText) {

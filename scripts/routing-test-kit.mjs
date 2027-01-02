@@ -19,12 +19,20 @@ const STOPWORDS = new Set([
   "when", "where", "which", "who", "with", "you", "your",
 ]);
 
+function trimTokenPunctuation(tok) {
+  let start = 0;
+  let end = tok.length;
+  while (start < end && (tok[start] === "." || tok[start] === "_" || tok[start] === "-")) start += 1;
+  while (end > start && (tok[end - 1] === "." || tok[end - 1] === "_" || tok[end - 1] === "-")) end -= 1;
+  return tok.slice(start, end);
+}
+
 function normalizeTokens(text = "") {
   return String(text)
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, " ")
     .split(/\s+/)
-    .map((t) => t.replace(/^[._-]+|[._-]+$/g, ""))
+    .map(trimTokenPunctuation)
     .filter((t) => t.length >= 2 && !STOPWORDS.has(t));
 }
 
